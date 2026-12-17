@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
 import Icon from '../components/Icon.astro';
 import Lotus from '../components/Lotus.astro';
-import Cosmos from '../components/Cosmos.astro';
+import Zen from '../components/Zen.astro';
 import topics from '../data/topics.json';
 import site from '../data/site.json';
 import { getPosts } from '../data/posts.js';
@@ -14,12 +14,12 @@ const posts = getPosts().slice(0, 6);
     <div class="hero">
       <div>
         <div class="eyebrow">Yoga chữa lành · Thở · Thiền</div>
-        <h1>Trở về với hơi thở, chữa lành từ bên trong</h1>
+        <h1>Trở về với hơi thở, <em>chữa lành</em> từ bên trong</h1>
         <p class="lead">{site.tagline}. Mỗi ngày một chút, thở sâu, sống chậm, để cơ thể và tâm trí được nghỉ ngơi.</p>
         <a class="btn" href="/bai-viet/yoga-cho-nguoi-moi-bat-dau">Bắt đầu hành trình</a>
         <a class="btn ghost" href="/chu-de/thien">Thiền 5 phút</a>
       </div>
-      <div class="hero-art"><Cosmos /></div>
+      <div class="hero-art"><Zen /></div>
     </div>
 
     <div class="breath">
