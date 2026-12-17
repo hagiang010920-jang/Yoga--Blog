@@ -1,6 +1,6 @@
 # Jang ơi, Yoga gì chưa
 
-Blog Yoga cá nhân, làm bằng [Astro](https://astro.build), đăng miễn phí trên Cloudflare Pages.
+Blog Yoga cá nhân, làm bằng [Astro](https://astro.build), đăng miễn phí trên Cloudflare.
 
 ## Thêm bài viết mới
 Tạo file mới trong `src/pages/bai-viet/`, ví dụ `ten-bai-viet.md` (tên file thành đường link):
@@ -34,5 +34,5 @@ npm install
 npm run dev
 ```
 
-## Đăng lên Cloudflare Pages
-Framework preset: **Astro** · Build command: `npm run build` · Output: `dist`
+## Đăng lên Cloudflare (Workers)
+Đã kết nối: mỗi lần có thay đổi trên nhánh main, Cloudflare tự build (`npm run build`) và đăng (`npx wrangler deploy`, cấu hình trong `wrangler.jsonc`). Trang: https://yoga-blog.hagiang010920.workers.dev/
