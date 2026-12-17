@@ -1,1 +1,1 @@
-# Yoga--Blog
+# Yoga-Blog
