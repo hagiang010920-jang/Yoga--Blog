@@ -1,0 +1,82 @@
+---
+// Hình chính: trăng ngọc trai, sen vàng, quỹ đạo vàng bạc, sao lấp lánh (hợp mệnh Kim)
+const sparkles = [[60,80,1],[340,60,.8],[360,250,1.1],[40,260,.7],[300,140,.6],[110,30,.6],[250,30,.9],[90,330,.6],[330,340,.8]];
+---
+<svg class="cosmos" viewBox="0 0 400 400" aria-hidden="true">
+  <defs>
+    <radialGradient id="cg-glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#f1dca7" stop-opacity=".45" />
+      <stop offset=".5" stop-color="#d9b45a" stop-opacity=".12" />
+      <stop offset="1" stop-color="#100e0b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cg-moon" cx="40%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fffdf7" />
+      <stop offset=".55" stop-color="#ece6d6" />
+      <stop offset="1" stop-color="#a9a396" />
+    </radialGradient>
+    <linearGradient id="cg-petal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4cf" />
+      <stop offset=".5" stop-color="#e2b95c" />
+      <stop offset="1" stop-color="#8d6426" />
+    </linearGradient>
+    <linearGradient id="cg-petal2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9d39a" />
+      <stop offset="1" stop-color="#6e4d1d" />
+    </linearGradient>
+    <linearGradient id="cg-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4cf" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff4cf" stop-opacity=".35" />
+    </linearGradient>
+    <path id="orbit1" d="M15 210a185 58 0 1 0 370 0a185 58 0 1 0-370 0" />
+  </defs>
+
+  <circle cx="200" cy="190" r="200" fill="url(#cg-glow)" class="cg-pulse" />
+
+  <!-- Quỹ đạo phía sau -->
+  <g fill="none" transform="rotate(-14 200 210)">
+    <use href="#orbit1" stroke="#d9b45a" stroke-opacity=".35" stroke-width="1" />
+  </g>
+  <g fill="none" transform="rotate(16 200 200)">
+    <ellipse cx="200" cy="200" rx="160" ry="38" stroke="#c9ccd3" stroke-opacity=".28" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="1.6" />
+  </g>
+
+  <!-- Trăng ngọc trai -->
+  <circle cx="200" cy="168" r="104" fill="url(#cg-moon)" />
+  <g fill="#b7b1a3" opacity=".12">
+    <circle cx="160" cy="130" r="14" /><circle cx="232" cy="118" r="8" /><circle cx="245" cy="190" r="18" /><circle cx="178" cy="205" r="9" /><circle cx="210" cy="150" r="5" />
+  </g>
+  <circle cx="200" cy="168" r="104" fill="none" stroke="#f1dca7" stroke-opacity=".6" stroke-width="1" />
+  <circle cx="200" cy="168" r="116" fill="none" stroke="#d9b45a" stroke-opacity=".25" stroke-width=".8" stroke-dasharray="2 7" class="cg-spin" />
+
+  <!-- Tia sáng -->
+  <path d="M175 40h50l18 250h-86z" fill="url(#cg-beam)" opacity=".5" />
+
+  <!-- Sen vàng -->
+  <g transform="translate(70 200) scale(2.6)" stroke="#fff1c4" stroke-width=".35">
+    <path d="M50 55C25 58 8 48 2 36c18-4 38 4 48 19zM50 55c25 3 42-7 48-19-18-4-38 4-48 19z" fill="url(#cg-petal2)" />
+    <path d="M50 55C34 54 16 42 12 26c18 2 32 14 38 29zM50 55c16-1 34-13 38-29-18 2-32 14-38 29z" fill="url(#cg-petal2)" opacity=".9" />
+    <path d="M50 55C30 50 20 35 22 18c16 6 26 20 28 37zM50 55c20-5 30-20 28-37-16 6-26 20-28 37z" fill="url(#cg-petal)" />
+    <path d="M50 4c13 17 13 36 0 51C37 40 37 21 50 4z" fill="url(#cg-petal)" />
+    <path d="M50 12v38" stroke="#fff8e0" stroke-opacity=".6" />
+  </g>
+
+  <!-- Mặt nước phản chiếu -->
+  <g stroke="#e2b95c" stroke-linecap="round">
+    <path d="M110 352h180" stroke-opacity=".55" stroke-width="1.4" />
+    <path d="M135 362h130" stroke-opacity=".35" />
+    <path d="M160 371h80" stroke-opacity=".2" />
+  </g>
+
+  <!-- Quỹ đạo phía trước + hành tinh vàng -->
+  <g transform="rotate(-14 200 210)">
+    <path d="M15 210a185 58 0 0 0 370 0" fill="none" stroke="#f1dca7" stroke-opacity=".55" stroke-width="1.2" />
+    <circle r="6" fill="#f6d77e">
+      <animateMotion dur="24s" repeatCount="indefinite"><mpath href="#orbit1" /></animateMotion>
+    </circle>
+  </g>
+
+  <!-- Sao lấp lánh -->
+  {sparkles.map(([x, y, s], i) => (
+    <path class="cg-spark" style={`animation-delay:${i * 0.7}s`} transform={`translate(${x} ${y}) scale(${s})`} d="M0-9C1-2 2-1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9z" fill="#fff4cf" />
+  ))}
+</svg>
