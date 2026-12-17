@@ -1,0 +1,10 @@
+[
+  { "slug": "nguoi-moi", "name": "Cho người mới", "desc": "Bắt đầu nhẹ nhàng, đúng kỹ thuật, không chấn thương.", "icon": "🌱" },
+  { "slug": "yoga-hien-dai", "name": "Yoga hiện đại", "desc": "Chuỗi bài tập linh hoạt cho nhịp sống bận rộn.", "icon": "🧘" },
+  { "slug": "yoga-bau", "name": "Yoga bầu", "desc": "Tập an toàn cho mẹ trong thai kỳ.", "icon": "🤰" },
+  { "slug": "yoga-tri-lieu", "name": "Yoga trị liệu", "desc": "Hỗ trợ đau lưng, cổ vai gáy, giấc ngủ.", "icon": "🌿" },
+  { "slug": "hit-tho", "name": "Hít thở", "desc": "Kỹ thuật thở (Pranayama) căn bản.", "icon": "🌬️" },
+  { "slug": "thien", "name": "Thiền", "desc": "Thiền ngắn mỗi ngày cho tâm an.", "icon": "🕯️" },
+  { "slug": "dinh-duong", "name": "Dinh dưỡng", "desc": "Ăn uống cân bằng cho người tập Yoga.", "icon": "🥗" },
+  { "slug": "dung-cu", "name": "Tập với dụng cụ", "desc": "Thảm, gạch, dây, bóng: dùng sao cho đúng.", "icon": "🧱" }
+]

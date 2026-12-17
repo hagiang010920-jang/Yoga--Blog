@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+const { title, description = site.tagline } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="logo" href="/">Jang ơi, <span>Yoga gì chưa</span></a>
+        <nav>
+          <a href="/chu-de/nguoi-moi">Người mới</a>
+          <a href="/chu-de/yoga-bau">Yoga bầu</a>
+          <a href="/chu-de/yoga-tri-lieu">Trị liệu</a>
+          <a href="/chu-de/hit-tho">Hít thở</a>
+          <a href="/chu-de/thien">Thiền</a>
+          <a href="/dung-cu">Dụng cụ</a>
+          <a href="/gioi-thieu">Giới thiệu</a>
+        </nav>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="site">
+      © {new Date().getFullYear()} {site.name}. Nội dung chỉ mang tính tham khảo, không thay thế tư vấn y tế.
+    </footer>
+  </body>
+</html>

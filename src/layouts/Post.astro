@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+import ProductBox from '../components/ProductBox.astro';
+import topics from '../data/topics.json';
+const { frontmatter } = Astro.props;
+const tags = (frontmatter.topics || []).map((s) => topics.find((t) => t.slug === s)).filter(Boolean);
+const date = frontmatter.date ? new Date(frontmatter.date).toLocaleDateString('vi-VN') : '';
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <div class="wrap">
+    <article class="post">
+      <div>{tags.map((t) => <a class="tag" href={`/chu-de/${t.slug}`}>{t.name}</a>)}</div>
+      <h1>{frontmatter.title}</h1>
+      <p class="meta">{date}{frontmatter.readTime && ` · ${frontmatter.readTime} phút đọc`}</p>
+      {frontmatter.video && (
+        <div style="position:relative;padding-top:56.25%;margin:20px 0">
+          <iframe src={`https://www.youtube-nocookie.com/embed/${frontmatter.video}`} style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px" allowfullscreen loading="lazy" title={frontmatter.title}></iframe>
+        </div>
+      )}
+      <slot />
+      <ProductBox ids={frontmatter.products || []} />
+    </article>
+  </div>
+</Base>

@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import topics from '../../data/topics.json';
+import { getPosts } from '../../data/posts.js';
+export function getStaticPaths() {
+  return topics.map((t) => ({ params: { slug: t.slug }, props: { topic: t } }));
+}
+const { topic } = Astro.props;
+const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes(topic.slug));
+---
+<Base title={topic.name} description={topic.desc}>
+  <div class="wrap">
+    <div class="hero">
+      <div class="icon">{topic.icon}</div>
+      <h1>{topic.name}</h1>
+      <p>{topic.desc}</p>
+    </div>
+    {posts.length ? <PostList posts={posts} /> : <p style="text-align:center">Bài viết đang được chuẩn bị. Quay lại sớm nhé!</p>}
+  </div>
+</Base>

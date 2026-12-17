@@ -1,0 +1,30 @@
+[
+  {
+    "id": "tham-tpe",
+    "name": "Thảm Yoga TPE 6mm chống trượt",
+    "note": "Đủ êm cho người mới, nhẹ, dễ mang theo.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  },
+  {
+    "id": "gach-yoga",
+    "name": "Gạch Yoga (block) EVA",
+    "note": "Nâng sàn lên gần tay khi chưa dẻo, giữ đúng tư thế.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  },
+  {
+    "id": "day-yoga",
+    "name": "Dây Yoga cotton 2,5m",
+    "note": "Hỗ trợ giãn gân kheo, vai khi chưa với tới.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  },
+  {
+    "id": "goi-bolster",
+    "name": "Gối Bolster",
+    "note": "Đỡ lưng, hông trong tư thế nghỉ, rất hợp Yoga bầu.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  }
+]

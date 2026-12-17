@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductBox from '../components/ProductBox.astro';
+import products from '../data/products.json';
+---
+<Base title="Dụng cụ Yoga gợi ý" description="Những dụng cụ Yoga cơ bản cho người mới, mẹ bầu và người tập trị liệu.">
+  <div class="wrap">
+    <article class="post">
+      <h1>Dụng cụ Yoga gợi ý</h1>
+      <p>Người mới chỉ cần một tấm thảm tốt là đủ để bắt đầu. Gạch, dây và gối bolster giúp bạn tập đúng tư thế khi cơ thể chưa đủ dẻo, và rất hữu ích cho Yoga bầu, Yoga trị liệu.</p>
+      <ProductBox ids={products.map((p) => p.id)} />
+    </article>
+  </div>
+</Base>

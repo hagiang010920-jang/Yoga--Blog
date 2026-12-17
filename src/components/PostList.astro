@@ -1,0 +1,12 @@
+---
+const { posts } = Astro.props;
+---
+<div class="grid">
+  {posts.map((p) => (
+    <a class="card" href={p.url}>
+      <p class="meta">{p.frontmatter.readTime ? `${p.frontmatter.readTime} phút đọc` : ''}</p>
+      <h3>{p.frontmatter.title}</h3>
+      <p>{p.frontmatter.description}</p>
+    </a>
+  ))}
+</div>
