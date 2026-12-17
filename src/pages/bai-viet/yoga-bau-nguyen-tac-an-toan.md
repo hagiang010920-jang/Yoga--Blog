@@ -5,7 +5,7 @@ description: Mẹ bầu nên tập gì, tránh gì trong 3 tam cá nguyệt và 
 date: 2026-12-16
 readTime: 7
 topics: [yoga-bau]
-products: [tham-tpe, goi-bolster, gach-yoga]
+products: [tham-tpe, goi-bolster, bong-yoga]
 ---
 
 Yoga bầu có thể giúp mẹ giảm đau lưng, ngủ ngon hơn và học cách thở cho ngày vượt cạn. Tuy nhiên, an toàn luôn đặt lên hàng đầu.

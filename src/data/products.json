@@ -1,29 +1,43 @@
 [
   {
     "id": "tham-tpe",
-    "name": "Thảm Yoga TPE 6mm chống trượt",
-    "note": "Đủ êm cho người mới, nhẹ, dễ mang theo.",
+    "name": "Thảm Yoga TPE 2 lớp 6mm có đường định tuyến",
+    "note": "Lựa chọn tốt nhất cho người mới: êm khớp gối, chống trượt, nhẹ, không mùi cao su. Đường kẻ giúp đặt tay chân đúng vị trí.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  },
+  {
+    "id": "tham-cao-su",
+    "name": "Thảm cao su tự nhiên phủ PU (4 đến 5mm)",
+    "note": "Bám tay cực tốt kể cả khi ra mồ hôi, bền nhiều năm. Hợp với người tập đều đặn muốn nâng cấp.",
     "image": "",
     "links": { "shopee": "", "tiktok": "" }
   },
   {
     "id": "gach-yoga",
-    "name": "Gạch Yoga (block) EVA",
-    "note": "Nâng sàn lên gần tay khi chưa dẻo, giữ đúng tư thế.",
+    "name": "Gạch Yoga EVA mật độ cao (bộ 2 viên)",
+    "note": "Đưa sàn lại gần tay khi chưa dẻo, đỡ hông khi ngồi thiền. Chọn loại nặng khoảng 200 đến 300g, cứng, không lún.",
     "image": "",
     "links": { "shopee": "", "tiktok": "" }
   },
   {
     "id": "day-yoga",
-    "name": "Dây Yoga cotton 2,5m",
-    "note": "Hỗ trợ giãn gân kheo, vai khi chưa với tới.",
+    "name": "Dây Yoga cotton có khóa chữ D (1,8 đến 2,5m)",
+    "note": "Hỗ trợ giãn gân kheo, mở vai khi tay chưa với tới. Khóa kim loại chữ D giữ dây chắc hơn khóa nhựa.",
     "image": "",
     "links": { "shopee": "", "tiktok": "" }
   },
   {
     "id": "goi-bolster",
-    "name": "Gối Bolster",
-    "note": "Đỡ lưng, hông trong tư thế nghỉ, rất hợp Yoga bầu.",
+    "name": "Gối Bolster vỏ đậu xanh hoặc kiều mạch",
+    "note": "Đỡ lưng, hông trong tư thế nghỉ, rất hợp Yoga bầu và Yoga trị liệu. Nên chọn loại có vỏ bọc tháo giặt được.",
+    "image": "",
+    "links": { "shopee": "", "tiktok": "" }
+  },
+  {
+    "id": "bong-yoga",
+    "name": "Bóng Yoga 65cm chống nổ",
+    "note": "Ngồi bóng giúp mẹ bầu giảm đau lưng, mở hông. Chọn loại ghi rõ chống nổ (anti-burst), kèm bơm.",
     "image": "",
     "links": { "shopee": "", "tiktok": "" }
   }
