@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
+import Lotus from '../components/Lotus.astro';
 const { title, description = site.tagline } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 ---
@@ -13,12 +14,16 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0d0b1f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <header class="site">
       <div class="wrap">
-        <a class="logo" href="/">Jang ơi, <span>Yoga gì chưa</span></a>
+        <a class="logo" href="/"><Lotus width={38} />Jang ơi, <span>Yoga gì chưa</span></a>
         <nav>
           <a href="/chu-de/nguoi-moi">Người mới</a>
           <a href="/chu-de/yoga-bau">Yoga bầu</a>
@@ -32,6 +37,7 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     </header>
     <main><slot /></main>
     <footer class="site">
+      <Lotus width={70} />
       © {new Date().getFullYear()} {site.name}. Nội dung chỉ mang tính tham khảo, không thay thế tư vấn y tế.
     </footer>
   </body>

@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
+import Icon from '../components/Icon.astro';
+import Lotus from '../components/Lotus.astro';
+import Meditator from '../components/Meditator.astro';
 import topics from '../data/topics.json';
 import site from '../data/site.json';
 import { getPosts } from '../data/posts.js';
@@ -9,23 +12,51 @@ const posts = getPosts().slice(0, 6);
 <Base>
   <div class="wrap">
     <div class="hero">
-      <h1>{site.name}</h1>
-      <p>{site.tagline}. Mỗi ngày một chút, thở sâu, sống chậm.</p>
+      <div>
+        <div class="eyebrow">Yoga chữa lành · Thở · Thiền</div>
+        <h1>Trở về với hơi thở, chữa lành từ bên trong</h1>
+        <p class="lead">{site.tagline}. Mỗi ngày một chút, thở sâu, sống chậm, để cơ thể và tâm trí được nghỉ ngơi.</p>
+        <a class="btn" href="/bai-viet/yoga-cho-nguoi-moi-bat-dau">Bắt đầu hành trình</a>
+        <a class="btn ghost" href="/chu-de/thien">Thiền 5 phút</a>
+      </div>
+      <div class="hero-art"><Meditator /></div>
     </div>
+
+    <div class="breath">
+      <div class="orb"></div>
+      <div>
+        <div class="breath-text"><span class="in">Hít vào...</span><span class="out">Thở ra...</span></div>
+        <small>Hãy dừng lại một chút. Hít vào khi vòng sáng nở ra, thở ra khi vòng sáng thu lại. Ba nhịp thở thôi.</small>
+      </div>
+    </div>
+
     <section>
-      <h2 class="section">Chủ đề</h2>
+      <div class="section-head">
+        <Lotus width={80} />
+        <h2>Chọn con đường của bạn</h2>
+        <p>Mỗi cơ thể một hành trình, không có đúng sai</p>
+      </div>
       <div class="grid">
         {topics.map((t) => (
           <a class="card" href={`/chu-de/${t.slug}`}>
-            <div class="icon">{t.icon}</div>
+            <div class="ico-wrap"><Icon name={t.slug} /></div>
             <h3>{t.name}</h3>
             <p>{t.desc}</p>
           </a>
         ))}
       </div>
     </section>
+
     <section>
-      <h2 class="section">Bài mới</h2>
+      <p class="quote">“Yoga không phải là chạm tới ngón chân. Yoga là những gì bạn học được trên đường đi xuống.”<cite>Jigar Gor</cite></p>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <Lotus width={80} />
+        <h2>Bài viết mới</h2>
+        <p>Nhẹ nhàng, dễ hiểu, an toàn cho người mới</p>
+      </div>
       <PostList posts={posts} />
     </section>
   </div>

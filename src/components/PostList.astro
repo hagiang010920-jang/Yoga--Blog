@@ -1,12 +1,14 @@
 ---
+import Icon from './Icon.astro';
 const { posts } = Astro.props;
 ---
 <div class="grid">
   {posts.map((p) => (
     <a class="card" href={p.url}>
-      <p class="meta">{p.frontmatter.readTime ? `${p.frontmatter.readTime} phút đọc` : ''}</p>
+      <div class="ico-wrap"><Icon name={(p.frontmatter.topics || [])[0]} /></div>
       <h3>{p.frontmatter.title}</h3>
       <p>{p.frontmatter.description}</p>
+      <p class="meta" style="margin-top:12px">{p.frontmatter.readTime ? `${p.frontmatter.readTime} phút đọc` : ''}</p>
     </a>
   ))}
 </div>

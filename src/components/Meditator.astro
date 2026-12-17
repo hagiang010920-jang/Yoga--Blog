@@ -1,0 +1,42 @@
+---
+// Hình người ngồi thiền phát sáng, có hào quang và vòng luân xa
+---
+<svg class="meditator" viewBox="0 0 200 200" aria-hidden="true">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#f6e2b3" stop-opacity=".55" />
+      <stop offset=".45" stop-color="#b79ce6" stop-opacity=".18" />
+      <stop offset="1" stop-color="#0d0b1f" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2150" /><stop offset="1" stop-color="#140f2e" />
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="92" r="96" fill="url(#halo)" class="halo" />
+  <g fill="none" stroke="#e8c88a" stroke-opacity=".35" stroke-width=".6" class="mandala">
+    <circle cx="100" cy="92" r="70" />
+    <circle cx="100" cy="92" r="78" stroke-dasharray="2 5" />
+    <circle cx="100" cy="92" r="88" stroke-opacity=".15" />
+  </g>
+  <g fill="url(#body)" stroke="#e8c88a" stroke-opacity=".5" stroke-width=".8">
+    <path d="M38 146C46 128 74 122 100 124c26-2 54 4 62 22-12 10-112 10-124 0z" />
+    <path d="M94 58q6 4 12 0l2 6c14 4 18 16 16 32-2 12-6 20-8 26H84c-2-6-6-14-8-26-2-16 2-28 16-32z" />
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M82 70c-12 10-16 26-16 36 0 10-4 20-8 28M118 70c12 10 16 26 16 36 0 10 4 20 8 28" stroke="#e8c88a" stroke-opacity=".5" stroke-width="10.6" />
+    <path d="M82 70c-12 10-16 26-16 36 0 10-4 20-8 28M118 70c12 10 16 26 16 36 0 10 4 20 8 28" stroke="#211a45" stroke-width="9" />
+  </g>
+  <g fill="url(#body)" stroke="#e8c88a" stroke-opacity=".5" stroke-width=".8">
+    <circle cx="100" cy="45" r="13" />
+    <circle cx="57" cy="136" r="4" /><circle cx="143" cy="136" r="4" />
+  </g>
+  <g class="chakra">
+    <circle cx="100" cy="26" r="2.4" fill="#e3c9ff" />
+    <circle cx="100" cy="43" r="1.8" fill="#9f8cff" />
+    <circle cx="100" cy="62" r="1.8" fill="#7fc8f0" />
+    <circle cx="100" cy="80" r="2.2" fill="#8fe0b0" />
+    <circle cx="100" cy="96" r="2" fill="#f3e08a" />
+    <circle cx="100" cy="109" r="2" fill="#f5b27a" />
+    <circle cx="100" cy="121" r="2" fill="#f08a8a" />
+  </g>
+</svg>
