@@ -1,7 +1,7 @@
 ---
 // Thẻ chi tiết một tư thế: hình, các bước, lỗi sai và cách chỉnh, mẹo, lưu ý, nguồn
 import Stick from './Stick.astro';
-import { bauLabel, levelLabel, areas, HOPKINS } from '../data/poses.js';
+import { bauLabel, levelLabel, areas, HOPKINS, ACOG } from '../data/poses.js';
 const { pose, num, breaths, note, heading = 'h2', id } = Astro.props;
 const H = heading;
 const srcs = pose.srcs || [pose.src];
@@ -69,6 +69,6 @@ const srcs = pose.srcs || [pose.src];
     </section>
 
     </div>
-    <p class="pose-src">Nguồn: {srcs.map((s, i) => <>{i > 0 && ', '}<a href={s} target="_blank" rel="noopener">Yoga Journal</a></>)}{pose.bau !== 'ok' && pose.bauNote && pose.bauNote.includes('Johns Hopkins') && <>, <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a></>}</p>
+    <p class="pose-src">Nguồn: {srcs.map((s, i) => <>{i > 0 && ', '}<a href={s} target="_blank" rel="noopener">Yoga Journal</a></>)}{pose.bau !== 'ok' && pose.bauNote && pose.bauNote.includes('Johns Hopkins') && <>, <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a></>}{pose.bauNote && pose.bauNote.includes('ACOG') && <>, <a href={ACOG} target="_blank" rel="noopener">ACOG</a></>}</p>
   </div>
 </article>

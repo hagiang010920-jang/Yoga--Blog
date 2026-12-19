@@ -22,11 +22,11 @@ import { poses, areas, bauLabel, levelLabel } from '../../data/poses.js';
           <span class="lib-fig"><Stick def={p.figure} title={p.vi} /></span>
           <strong>{p.vi}</strong>
           <small><i>{p.sa}</i></small>
-          <span class="lib-tags"><span class="chip">{levelLabel[p.level]}</span>{p.bau === 'tranh' && <span class="chip bau-tranh">Bầu: không nên</span>}</span>
+          <span class="lib-tags"><span class="chip">{levelLabel[p.level]}</span>{p.bau === 'tranh' && <span class="chip bau-tranh">Bầu: nguồn khuyên tránh</span>}</span>
         </a>
       ))}
     </div>
-    <p class="sources">Nguồn: thư viện tư thế Yoga Journal (ghi ở từng tư thế). Lưu ý mẹ bầu theo Johns Hopkins Medicine.</p>
+    <p class="sources">Nguồn: thư viện tư thế Yoga Journal (ghi ở từng tư thế). Lưu ý mẹ bầu theo Johns Hopkins Medicine và ACOG.</p>
   </div>
 </Base>
 <script>
