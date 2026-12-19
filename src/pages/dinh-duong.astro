@@ -76,23 +76,26 @@ import Icon from '../components/Icon.astro';
         <div class="row3">
           <label>Kiểu tập
             <select id="burnType">
-              <option value="1.3">Thiền, tập thở</option>
-              <option value="2">Yoga phục hồi, Yoga bầu, giãn cơ</option>
-              <option value="2.5" selected>Hatha Yoga cơ bản</option>
-              <option value="3.3">Chào mặt trời liên tục</option>
-              <option value="4">Vinyasa, Power Yoga</option>
+              <option value="1.3">Thiền, ngồi yên tập thở</option>
+              <option value="2">Thở luân phiên (Nadi Shodhana)</option>
+              <option value="2.3">Giãn cơ nhẹ, Yoga phục hồi, Yoga bầu</option>
+              <option value="2.3" selected>Hatha Yoga</option>
+              <option value="2.7">Vinyasa Yoga</option>
+              <option value="3">Yoga nóng (Hot Yoga)</option>
+              <option value="3.5">Chào mặt trời liên tục</option>
+              <option value="4">Power Yoga</option>
             </select>
           </label>
           <label>Số phút<input type="number" id="burnMin" min="5" max="180" value="45" inputmode="numeric" /></label>
           <div class="burn-out"><strong id="burnKcal">0</strong><span>kcal, tương đương <b id="burnEq"></b></span></div>
         </div>
-        <p class="hint">Mức vận động bạn chọn ở trên đã tính phần năng lượng này, nên không cần ăn bù thêm.</p>
+        <p class="hint">Hệ số MET theo Compendium of Physical Activities 2024. Mức vận động bạn chọn ở trên đã tính phần năng lượng này, nên không cần ăn bù thêm.</p>
       </div>
     </section>
 
     <!-- 2. NHẬT KÝ -->
     <section id="nhat-ky" class="panel">
-      <div class="panel-head"><span class="num">02</span><div><h2>Hôm nay bạn đã ăn gì?</h2><p>Gõ tên món (không cần dấu), chọn số phần. Hơn 100 món Việt quen thuộc.</p></div></div>
+      <div class="panel-head"><span class="num">02</span><div><h2>Hôm nay bạn đã ăn gì?</h2><p>Gõ tên món (không cần dấu), chọn số phần. Hơn 100 món Việt quen thuộc. Calo của món nấu sẵn (phở, cơm tấm...) là ước tính, vì mỗi quán nấu một khác.</p></div></div>
       <div class="diary-top">
         <label>Ngày <input type="date" id="day" /></label>
         <label>Bữa
@@ -161,7 +164,7 @@ import Icon from '../components/Icon.astro';
       </div>
       <p>Ăn no cách buổi tập <strong>2 đến 3 tiếng</strong>, ăn nhẹ (một quả chuối, vài hạt) cách <strong>30 đến 60 phút</strong>. Xem thêm: <a href="/bai-viet/an-gi-truoc-va-sau-khi-tap-yoga">Ăn gì trước và sau khi tập Yoga</a>.</p>
       <p class="note"><strong>Lưu ý:</strong> Số liệu là ước tính theo công thức Mifflin-St Jeor và bảng thành phần thực phẩm, dùng để tham khảo. Mẹ bầu, mẹ cho con bú, người có bệnh lý (tiểu đường, thận, tim mạch) hoặc rối loạn ăn uống nên hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.</p>
-      <p class="sources">Tham khảo: <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" rel="nofollow noopener" target="_blank">Mifflin-St Jeor (1990)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38242596/" rel="nofollow noopener" target="_blank">2024 Compendium of Physical Activities</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK235230/" rel="nofollow noopener" target="_blank">IOM: Nutrition during pregnancy</a> · <a href="https://viendinhduong.vn/" rel="nofollow noopener" target="_blank">Viện Dinh dưỡng Quốc gia</a> · <a href="https://fdc.nal.usda.gov/" rel="nofollow noopener" target="_blank">USDA FoodData Central</a></p>
+      <p class="sources">Nguồn khoa học: <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" rel="nofollow noopener" target="_blank">Mifflin-St Jeor (1990), công thức năng lượng nền</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/14726171/" rel="nofollow noopener" target="_blank">WHO (2004), BMI cho người châu Á (ngưỡng 23 và 25 theo WHO Tây Thái Bình Dương, đang dùng ở Việt Nam)</a> · <a href="https://nap.nationalacademies.org/catalog/10490" rel="nofollow noopener" target="_blank">Viện Y khoa Hoa Kỳ (IOM), Nhu cầu khuyến nghị (DRI): năng lượng mẹ bầu, cho con bú, đạm, chất béo, tinh bột, chất xơ</a> · <a href="https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf?ext=.pdf" rel="nofollow noopener" target="_blank">ACSM, Hội Dinh dưỡng Hoa Kỳ và Canada (2016), dinh dưỡng cho người tập luyện</a> · <a href="https://www.efsa.europa.eu/en/efsajournal/pub/1459" rel="nofollow noopener" target="_blank">EFSA (2010), nhu cầu nước</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38242596/" rel="nofollow noopener" target="_blank">Compendium of Physical Activities 2024, calo khi tập</a> · <a href="https://viendinhduong.vn/" rel="nofollow noopener" target="_blank">Viện Dinh dưỡng Quốc gia, Bảng thành phần thực phẩm Việt Nam</a> · <a href="https://fdc.nal.usda.gov/" rel="nofollow noopener" target="_blank">USDA FoodData Central</a></p>
     </section>
   </div>
 </Base>
@@ -215,7 +218,7 @@ import Icon from '../components/Icon.astro';
     const f = (kcal * 0.28) / 9;
     const c = Math.max(130, (kcal - p * 4 - f * 9) / 4);
     const fiber = Math.round((kcal / 1000) * 14);
-    const water = Math.round((w * 35 + (preg ? 300 : 0) + (bf ? 700 : 0)) / 50) * 50;
+    const water = (d.sex === 'm' ? 2500 : 2000) + (preg ? 300 : 0) + (bf ? 700 : 0);
 
     const bmi = w / (h / 100) ** 2;
     const [bmiTxt, bmiCls] = bmi < 18.5 ? ['Thiếu cân', 'warn'] : bmi < 23 ? ['Bình thường', 'ok'] : bmi < 25 ? ['Thừa cân', 'warn'] : ['Béo phì', 'warn'];
@@ -233,7 +236,7 @@ import Icon from '../components/Icon.astro';
       <div><dt>Cân nặng khỏe mạnh</dt><dd>${lo.toFixed(0)} đến ${hi.toFixed(0)} kg</dd></div>
       <div><dt>Năng lượng nền (nằm nghỉ)</dt><dd>${fmt(bmr)} kcal</dd></div>
       <div><dt>Năng lượng giữ cân</dt><dd>${fmt(tdee)} kcal</dd></div>
-      <div><dt>Nước mỗi ngày</dt><dd>${(water / 1000).toLocaleString('vi-VN')} lít + 0,5 lít mỗi giờ tập</dd></div>
+      <div><dt>Nước mỗi ngày</dt><dd>${(water / 1000).toLocaleString('vi-VN')} lít, trong đó khoảng ${(Math.round(water * 0.8 / 100) / 10).toLocaleString('vi-VN')} lít từ đồ uống</dd></div>
       <div><dt>Chia bữa (kcal)</dt><dd>${meals}</dd></div>`;
     const adv = {
       lose: 'Giảm khoảng 15% so với mức giữ cân giúp bớt 0,3 đến 0,5 kg mỗi tuần mà không mất sức tập. Giữ đạm cao để không mất cơ.',
