@@ -1,0 +1,535 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Bếp dinh dưỡng: tính calo và thực đơn cho người tập Yoga" description="Công cụ miễn phí: tính nhu cầu calo, đạm, tinh bột, chất béo theo cơ thể và mục tiêu; ghi nhật ký bữa ăn với hơn 100 món Việt; gợi ý thực đơn cho người tập Yoga, mẹ bầu và người ăn chay.">
+  <div class="wrap nut">
+    <div class="page-head">
+      <div class="ico-wrap"><Icon name="dinh-duong" size={36} /></div>
+      <p class="eyebrow">Công cụ miễn phí</p>
+      <h1>Bếp dinh dưỡng <em>của người tập Yoga</em></h1>
+      <p>Hiểu cơ thể mình cần gì, biết đĩa ăn của mình có gì, và ăn sao cho nhẹ người mà vẫn đủ sức.</p>
+    </div>
+
+    <nav class="nut-steps" aria-label="Các bước">
+      <a href="#ho-so"><b>1</b> Cơ thể bạn cần gì</a>
+      <a href="#nhat-ky"><b>2</b> Hôm nay bạn đã ăn gì</a>
+      <a href="#thuc-don"><b>3</b> Thực đơn gợi ý</a>
+    </nav>
+
+    <!-- 1. HỒ SƠ -->
+    <section id="ho-so" class="panel">
+      <div class="panel-head"><span class="num">01</span><div><h2>Cơ thể bạn cần gì?</h2><p>Điền vài thông tin, kết quả hiện ngay. Dữ liệu chỉ lưu trên máy của bạn.</p></div></div>
+      <div class="two">
+        <form id="profile" class="form" autocomplete="off">
+          <div class="seg" role="radiogroup" aria-label="Giới tính">
+            <label><input type="radio" name="sex" value="f" checked /><span>Nữ</span></label>
+            <label><input type="radio" name="sex" value="m" /><span>Nam</span></label>
+          </div>
+          <div class="row3">
+            <label>Tuổi<input type="number" name="age" min="15" max="90" value="28" inputmode="numeric" /></label>
+            <label>Cao (cm)<input type="number" name="height" min="130" max="210" value="158" inputmode="numeric" /></label>
+            <label>Nặng (kg)<input type="number" name="weight" min="35" max="180" value="52" step="0.1" inputmode="decimal" /></label>
+          </div>
+          <label>Mức vận động trong tuần
+            <select name="act">
+              <option value="1.2">Ít vận động, ngồi nhiều</option>
+              <option value="1.375" selected>Nhẹ: tập 1 đến 3 buổi/tuần</option>
+              <option value="1.55">Vừa: tập 3 đến 5 buổi/tuần</option>
+              <option value="1.725">Nhiều: tập 6 đến 7 buổi/tuần</option>
+              <option value="1.9">Rất nhiều: tập nặng hoặc lao động chân tay</option>
+            </select>
+          </label>
+          <label>Mục tiêu của bạn
+            <select name="goal">
+              <option value="lose">Giảm mỡ nhẹ nhàng, bền vững</option>
+              <option value="keep" selected>Giữ dáng, khỏe và cân bằng</option>
+              <option value="gain">Săn chắc, tăng cơ</option>
+              <option value="heal">Phục hồi, trị liệu (đau lưng, mệt mỏi)</option>
+            </select>
+          </label>
+          <label>Giai đoạn đặc biệt
+            <select name="stage">
+              <option value="none">Không có</option>
+              <option value="t1">Mang thai 3 tháng đầu</option>
+              <option value="t2">Mang thai 3 tháng giữa</option>
+              <option value="t3">Mang thai 3 tháng cuối</option>
+              <option value="bf">Đang cho con bú</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="veg" /> Tôi ăn chay</label>
+        </form>
+
+        <div class="result" id="result" aria-live="polite">
+          <div class="big">
+            <svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="track" /><circle cx="60" cy="60" r="52" class="bar" id="goalRing" /></svg>
+            <div class="big-text"><small>Mỗi ngày bạn nên nạp</small><strong id="kcal">0</strong><span>kcal</span></div>
+          </div>
+          <div class="macros" id="macroTargets"></div>
+          <dl class="facts" id="facts"></dl>
+          <p class="hint" id="advice"></p>
+        </div>
+      </div>
+
+      <div class="burn">
+        <h3>Buổi Yoga của bạn đốt bao nhiêu calo?</h3>
+        <div class="row3">
+          <label>Kiểu tập
+            <select id="burnType">
+              <option value="1.3">Thiền, tập thở</option>
+              <option value="2">Yoga phục hồi, Yoga bầu, giãn cơ</option>
+              <option value="2.5" selected>Hatha Yoga cơ bản</option>
+              <option value="3.3">Chào mặt trời liên tục</option>
+              <option value="4">Vinyasa, Power Yoga</option>
+            </select>
+          </label>
+          <label>Số phút<input type="number" id="burnMin" min="5" max="180" value="45" inputmode="numeric" /></label>
+          <div class="burn-out"><strong id="burnKcal">0</strong><span>kcal, tương đương <b id="burnEq"></b></span></div>
+        </div>
+        <p class="hint">Mức vận động bạn chọn ở trên đã tính phần năng lượng này, nên không cần ăn bù thêm.</p>
+      </div>
+    </section>
+
+    <!-- 2. NHẬT KÝ -->
+    <section id="nhat-ky" class="panel">
+      <div class="panel-head"><span class="num">02</span><div><h2>Hôm nay bạn đã ăn gì?</h2><p>Gõ tên món (không cần dấu), chọn số phần. Hơn 100 món Việt quen thuộc.</p></div></div>
+      <div class="diary-top">
+        <label>Ngày <input type="date" id="day" /></label>
+        <label>Bữa
+          <select id="meal">
+            <option>Bữa sáng</option><option>Bữa trưa</option><option>Bữa phụ</option><option>Bữa tối</option>
+          </select>
+        </label>
+      </div>
+      <div class="adder">
+        <div class="search">
+          <input type="search" id="q" placeholder="Ví dụ: pho bo, ca hoi, chuoi..." aria-label="Tìm món ăn" />
+          <ul id="sugg" class="sugg" hidden></ul>
+        </div>
+        <label class="qty">Số phần<input type="number" id="qty" min="0.25" step="0.25" value="1" inputmode="decimal" /></label>
+        <button class="btn" id="add" type="button">Thêm</button>
+      </div>
+      <p class="picked" id="picked">Chưa chọn món.</p>
+
+      <div class="two diary">
+        <div id="log" class="log"></div>
+        <div class="summary">
+          <div class="big small">
+            <svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="track" /><circle cx="60" cy="60" r="52" class="bar" id="eatRing" /></svg>
+            <div class="big-text"><small>Đã nạp</small><strong id="eaten">0</strong><span id="left">kcal</span></div>
+          </div>
+          <div id="bars" class="bars"></div>
+          <div class="plate-wrap">
+            <svg viewBox="0 0 120 120" id="plate" class="plate" aria-label="Tỉ lệ đạm, tinh bột, chất béo"></svg>
+            <ul class="legend" id="legend"></ul>
+          </div>
+          <p class="hint" id="verdict"></p>
+          <button class="btn ghost" type="button" id="clear">Xóa nhật ký ngày này</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THỰC ĐƠN -->
+    <section id="thuc-don" class="panel">
+      <div class="panel-head"><span class="num">03</span><div><h2>Thực đơn gợi ý cho bạn</h2><p>Tự co giãn khẩu phần theo nhu cầu ở bước 1. Bấm "Đổi thực đơn" để xem kiểu khác.</p></div></div>
+      <div class="menu-bar">
+        <strong id="menuName"></strong>
+        <span id="menuTotal" class="meta"></span>
+        <button class="btn ghost" type="button" id="swap">Đổi thực đơn</button>
+        <button class="btn" type="button" id="useMenu">Chép vào nhật ký hôm nay</button>
+      </div>
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <section class="panel tips">
+      <div class="panel-head"><span class="num">✦</span><div><h2>Đĩa ăn của người tập Yoga</h2><p>Không cần đếm calo mãi. Khi đã quen, chỉ cần nhìn đĩa.</p></div></div>
+      <div class="tip-grid">
+        <div><h3>½ đĩa rau củ</h3><p>Nhiều màu, luộc hoặc hấp. Chất xơ giúp no lâu và tiêu hóa nhẹ nhàng trước giờ tập.</p></div>
+        <div><h3>¼ đĩa đạm</h3><p>Cá, gà, trứng, đậu phụ, các loại đậu. Mỗi bữa khoảng một lòng bàn tay.</p></div>
+        <div><h3>¼ đĩa tinh bột tốt</h3><p>Gạo lứt, khoai lang, yến mạch, bánh mì nguyên cám. Khoảng một nắm tay.</p></div>
+        <div><h3>Một chút chất béo lành</h3><p>Bơ, hạt, dầu ô liu, cá béo. Khoảng một đầu ngón cái mỗi bữa.</p></div>
+      </div>
+      <p>Ăn no cách buổi tập <strong>2 đến 3 tiếng</strong>, ăn nhẹ (một quả chuối, vài hạt) cách <strong>30 đến 60 phút</strong>. Xem thêm: <a href="/bai-viet/an-gi-truoc-va-sau-khi-tap-yoga">Ăn gì trước và sau khi tập Yoga</a>.</p>
+      <p class="note"><strong>Lưu ý:</strong> Số liệu là ước tính theo công thức Mifflin-St Jeor và bảng thành phần thực phẩm, dùng để tham khảo. Mẹ bầu, mẹ cho con bú, người có bệnh lý (tiểu đường, thận, tim mạch) hoặc rối loạn ăn uống nên hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.</p>
+      <p class="sources">Tham khảo: <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" rel="nofollow noopener" target="_blank">Mifflin-St Jeor (1990)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38242596/" rel="nofollow noopener" target="_blank">2024 Compendium of Physical Activities</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK235230/" rel="nofollow noopener" target="_blank">IOM: Nutrition during pregnancy</a> · <a href="https://viendinhduong.vn/" rel="nofollow noopener" target="_blank">Viện Dinh dưỡng Quốc gia</a> · <a href="https://fdc.nal.usda.gov/" rel="nofollow noopener" target="_blank">USDA FoodData Central</a></p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { foods, menus } from '../data/foods.js';
+  const $ = (s) => document.querySelector(s);
+  const fmt = (n) => Math.round(n).toLocaleString('vi-VN');
+  const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const byName = Object.fromEntries(foods.map((f) => [f.name, f]));
+  const store = {
+    get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const C = 2 * Math.PI * 52;
+  const ring = (el, frac) => { el.style.strokeDasharray = C; el.style.strokeDashoffset = C * (1 - Math.max(0, Math.min(1, frac))); };
+
+  // ---------- 1. Nhu cầu ----------
+  const form = $('#profile');
+  const saved = store.get('nut-profile', null);
+  if (saved) for (const [k, v] of Object.entries(saved)) {
+    const el = form.elements[k];
+    if (!el) continue;
+    if (k === 'veg') el.checked = !!v; else el.value = v;
+  }
+  let T = null; // mục tiêu hiện tại
+
+  function calc() {
+    const d = Object.fromEntries(new FormData(form));
+    d.veg = form.elements.veg.checked;
+    store.set('nut-profile', d);
+    const age = +d.age || 28, h = +d.height || 158, w = +d.weight || 52, act = +d.act;
+    const preg = ['t1', 't2', 't3'].includes(d.stage), bf = d.stage === 'bf';
+    form.elements.goal.querySelector('[value=lose]').disabled = preg;
+    if (preg && d.goal === 'lose') { form.elements.goal.value = 'keep'; d.goal = 'keep'; }
+
+    const bmr = 10 * w + 6.25 * h - 5 * age + (d.sex === 'm' ? 5 : -161);
+    const tdee = bmr * act;
+    let kcal = tdee;
+    if (d.goal === 'lose') kcal = bf ? tdee - 300 : tdee * 0.85;
+    if (d.goal === 'gain') kcal = tdee * 1.1;
+    kcal += { t2: 340, t3: 450, bf: 330 }[d.stage] || 0;
+    const floor = d.sex === 'm' ? 1500 : bf ? 1800 : 1200;
+    kcal = Math.max(kcal, floor, bmr);
+
+    let pk = { lose: 1.6, keep: 1.2, gain: 1.8, heal: 1.3 }[d.goal];
+    if (preg) pk = d.stage === 't1' ? 1.1 : 1.3;
+    if (bf) pk = 1.3;
+    if (d.veg) pk += 0.1;
+    const p = pk * w;
+    const f = (kcal * 0.28) / 9;
+    const c = Math.max(130, (kcal - p * 4 - f * 9) / 4);
+    const fiber = Math.round((kcal / 1000) * 14);
+    const water = Math.round((w * 35 + (preg ? 300 : 0) + (bf ? 700 : 0)) / 50) * 50;
+
+    const bmi = w / (h / 100) ** 2;
+    const [bmiTxt, bmiCls] = bmi < 18.5 ? ['Thiếu cân', 'warn'] : bmi < 23 ? ['Bình thường', 'ok'] : bmi < 25 ? ['Thừa cân', 'warn'] : ['Béo phì', 'warn'];
+    const lo = 18.5 * (h / 100) ** 2, hi = 22.9 * (h / 100) ** 2;
+
+    T = { kcal, p, c, f, fiber, w, veg: d.veg };
+    $('#kcal').textContent = fmt(kcal);
+    ring($('#goalRing'), 1);
+    $('#macroTargets').innerHTML = [
+      ['Đạm', p, 'g', 'p'], ['Tinh bột', c, 'g', 'c'], ['Chất béo', f, 'g', 'f'], ['Chất xơ', fiber, 'g', 'x'],
+    ].map(([n, v, u, k]) => `<div class="m m-${k}"><strong>${fmt(v)}<small>${u}</small></strong><span>${n}</span></div>`).join('');
+    const meals = [['Sáng', 0.25], ['Trưa', 0.35], ['Phụ', 0.1], ['Tối', 0.3]].map(([n, r]) => `${n} ${fmt(kcal * r)}`).join(' · ');
+    $('#facts').innerHTML = `
+      <div><dt>Chỉ số BMI</dt><dd>${bmi.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} <span class="pill ${bmiCls}">${bmiTxt}</span></dd></div>
+      <div><dt>Cân nặng khỏe mạnh</dt><dd>${lo.toFixed(0)} đến ${hi.toFixed(0)} kg</dd></div>
+      <div><dt>Năng lượng nền (nằm nghỉ)</dt><dd>${fmt(bmr)} kcal</dd></div>
+      <div><dt>Năng lượng giữ cân</dt><dd>${fmt(tdee)} kcal</dd></div>
+      <div><dt>Nước mỗi ngày</dt><dd>${(water / 1000).toLocaleString('vi-VN')} lít + 0,5 lít mỗi giờ tập</dd></div>
+      <div><dt>Chia bữa (kcal)</dt><dd>${meals}</dd></div>`;
+    const adv = {
+      lose: 'Giảm khoảng 15% so với mức giữ cân giúp bớt 0,3 đến 0,5 kg mỗi tuần mà không mất sức tập. Giữ đạm cao để không mất cơ.',
+      keep: 'Ăn đủ, đều bữa, ưu tiên thực phẩm ít chế biến. Đây là nền tảng cho cơ thể dẻo dai và tâm trí ổn định.',
+      gain: 'Thêm khoảng 10% năng lượng và nhiều đạm hơn. Kết hợp các tư thế giữ lâu như Chiến binh, Tấm ván để cơ săn chắc.',
+      heal: 'Ưu tiên cá béo, rau xanh đậm, nghệ, gừng, các loại hạt: nhóm thực phẩm hỗ trợ giảm viêm. Hạn chế đồ chiên, đồ ngọt.',
+    }[d.goal];
+    const stageAdv = {
+      t1: ' Ba tháng đầu chưa cần ăn thêm năng lượng, nhưng cần đủ axit folic, sắt và ăn chín uống sôi.',
+      t2: ' Ba tháng giữa cần thêm khoảng 340 kcal mỗi ngày (đã cộng vào kết quả).',
+      t3: ' Ba tháng cuối cần thêm khoảng 450 kcal mỗi ngày (đã cộng vào kết quả). Chia nhỏ 5 đến 6 bữa.',
+      bf: ' Mẹ cho con bú cần thêm khoảng 330 kcal và nhiều nước. Không ăn kiêng gắt để giữ sữa.',
+    }[d.stage] || '';
+    $('#advice').textContent = adv + stageAdv + (d.veg ? ' Người ăn chay nên kết hợp đậu, đậu phụ, hạt và sữa để đủ đạm, chú ý thêm vitamin B12.' : '');
+    burn();
+    renderDiary();
+    renderMenu();
+  }
+  form.addEventListener('input', calc);
+
+  function burn() {
+    const w = T ? T.w : 52;
+    const k = +$('#burnType').value * w * ((+$('#burnMin').value || 0) / 60);
+    $('#burnKcal').textContent = fmt(k);
+    const banana = k / 89;
+    $('#burnEq').textContent = `${banana.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} quả chuối`;
+  }
+  $('#burnType').addEventListener('input', burn);
+  $('#burnMin').addEventListener('input', burn);
+
+  // ---------- 2. Nhật ký ----------
+  const dayEl = $('#day');
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  dayEl.value = today();
+  const key = () => 'nut-log-' + dayEl.value;
+  let picked = null;
+
+  const index = foods.map((f) => [strip(f.name + ' ' + f.group), f, strip(f.name)]);
+  const sugg = $('#sugg'), q = $('#q');
+  function search() {
+    const s = strip(q.value.trim());
+    if (!s) { sugg.hidden = true; return; }
+    const words = s.split(/\s+/);
+    const hits = index.filter(([t]) => words.every((w) => t.includes(w)))
+      .map((h) => [h, h[2].startsWith(s) ? 0 : h[2].includes(s) ? 1 : 2]).sort((a, b) => a[1] - b[1]).map(([h]) => h).slice(0, 8);
+    sugg.innerHTML = hits.length
+      ? hits.map(([, f]) => `<li><button type="button" data-id="${f.id}"><span>${f.name}</span><small>${f.unit} · ${fmt((f.kcal * f.g) / 100)} kcal</small></button></li>`).join('')
+      : '<li class="none">Chưa có món này. Thử tên gần giống nhé.</li>';
+    sugg.hidden = false;
+  }
+  q.addEventListener('input', search);
+  q.addEventListener('focus', search);
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); const b = sugg.querySelector('button'); if (b) b.click(); else if (picked) add(); }
+    if (e.key === 'Escape') sugg.hidden = true;
+  });
+  sugg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    pick(foods[+b.dataset.id]);
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search')) sugg.hidden = true; });
+  function pick(f) {
+    picked = f; q.value = f.name; sugg.hidden = true; showPicked();
+    $('#qty').focus(); $('#qty').select();
+  }
+  function showPicked() {
+    if (!picked) return;
+    const n = +$('#qty').value || 0, g = picked.g * n, r = g / 100;
+    $('#picked').innerHTML = `<strong>${picked.name}</strong>: ${n.toLocaleString('vi-VN')} × ${picked.unit} (${fmt(g)} g) = <b>${fmt(picked.kcal * r)} kcal</b> · đạm ${fmt(picked.p * r)} g · tinh bột ${fmt(picked.c * r)} g · béo ${fmt(picked.f * r)} g`;
+  }
+  $('#qty').addEventListener('input', showPicked);
+  $('#qty').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  function add() {
+    if (!picked) { q.focus(); return; }
+    const n = +$('#qty').value; if (!(n > 0)) return;
+    const log = store.get(key(), []);
+    log.push({ name: picked.name, n, meal: $('#meal').value });
+    store.set(key(), log);
+    picked = null; q.value = ''; $('#qty').value = 1; $('#picked').textContent = 'Đã thêm. Chọn món tiếp theo.';
+    renderDiary(); q.focus();
+  }
+  $('#add').addEventListener('click', add);
+  dayEl.addEventListener('input', renderDiary);
+  $('#clear').addEventListener('click', () => { store.set(key(), []); renderDiary(); });
+
+  const nutOf = (name, n) => { const f = byName[name]; if (!f) return null; const r = (f.g * n) / 100; return { f, g: f.g * n, kcal: f.kcal * r, p: f.p * r, c: f.c * r, fat: f.f * r, x: f.fiber * r }; };
+
+  function renderDiary() {
+    if (!T) return;
+    const log = store.get(key(), []);
+    const tot = { kcal: 0, p: 0, c: 0, fat: 0, x: 0 };
+    const groups = {};
+    log.forEach((it, i) => {
+      const v = nutOf(it.name, it.n); if (!v) return;
+      for (const k in tot) tot[k] += v[k];
+      (groups[it.meal] ||= []).push({ ...it, i, v });
+    });
+    const order = ['Bữa sáng', 'Bữa trưa', 'Bữa phụ', 'Bữa tối'];
+    $('#log').innerHTML = log.length ? order.filter((m) => groups[m]).map((m) => {
+      const sum = groups[m].reduce((s, x) => s + x.v.kcal, 0);
+      return `<div class="meal"><h4>${m}<span>${fmt(sum)} kcal</span></h4><ul>${groups[m].map((x) =>
+        `<li><span>${x.name}<small>${x.n.toLocaleString('vi-VN')} × ${x.v.f.unit}</small></span><b>${fmt(x.v.kcal)}</b><button type="button" class="x" data-i="${x.i}" aria-label="Xóa ${x.name}">×</button></li>`).join('')}</ul></div>`;
+    }).join('') : '<div class="empty"><p>Nhật ký trống.</p><p>Tìm món ở ô phía trên, hoặc chép thực đơn gợi ý ở bước 3.</p></div>';
+
+    $('#eaten').textContent = fmt(tot.kcal);
+    const left = T.kcal - tot.kcal;
+    $('#left').textContent = left >= 0 ? `còn ${fmt(left)} kcal` : `vượt ${fmt(-left)} kcal`;
+    ring($('#eatRing'), tot.kcal / T.kcal);
+    $('#eatRing').classList.toggle('over', left < -T.kcal * 0.1);
+
+    $('#bars').innerHTML = [['Đạm', tot.p, T.p, 'p'], ['Tinh bột', tot.c, T.c, 'c'], ['Chất béo', tot.fat, T.f, 'f'], ['Chất xơ', tot.x, T.fiber, 'x']].map(([n, v, t, k]) =>
+      `<div class="barrow"><span>${n}</span><div class="track"><i class="m-${k}" style="width:${Math.min(100, (v / t) * 100)}%"></i></div><b>${fmt(v)}/${fmt(t)} g</b></div>`).join('');
+
+    // Đĩa tỉ lệ năng lượng
+    const e = [tot.p * 4, tot.c * 4, tot.fat * 9], sum = e.reduce((a, b) => a + b, 0);
+    const cols = ['p', 'c', 'f'], names = ['Đạm', 'Tinh bột', 'Chất béo'], ideal = ['15–30%', '45–60%', '20–35%'];
+    let off = 0, arcs = '';
+    if (sum > 0) e.forEach((v, i) => { const fr = v / sum; arcs += `<circle cx="60" cy="60" r="40" class="arc m-${cols[i]}" style="stroke-dasharray:${fr * 251.3} 251.3;stroke-dashoffset:${-off * 251.3}" />`; off += fr; });
+    $('#plate').innerHTML = `<circle cx="60" cy="60" r="56" class="rim" /><circle cx="60" cy="60" r="40" class="arcbg" />${arcs}`;
+    $('#legend').innerHTML = names.map((n, i) => `<li><i class="m-${cols[i]}"></i>${n} <b>${sum ? Math.round((e[i] / sum) * 100) : 0}%</b><small>nên ${ideal[i]}</small></li>`).join('');
+
+    const tips = [];
+    if (log.length) {
+      if (tot.p < T.p * 0.7) tips.push(T.veg ? 'Còn thiếu đạm: thêm đậu phụ, sữa đậu nành hoặc sữa chua Hy Lạp.' : 'Còn thiếu đạm: thêm trứng, cá, ức gà hoặc đậu phụ.');
+      if (tot.x < T.fiber * 0.6) tips.push('Ăn thêm rau và trái cây để đủ chất xơ.');
+      if (sum && e[2] / sum > 0.38) tips.push('Chất béo hơi cao: bớt đồ chiên, chọn món luộc, hấp.');
+      if (left < -T.kcal * 0.1) tips.push('Hôm nay đã vượt nhu cầu. Không sao, ngày mai cân bằng lại là được.');
+      if (!tips.length) tips.push(left > T.kcal * 0.3 ? 'Mọi thứ đang cân đối. Nhớ ăn đủ các bữa còn lại nhé.' : 'Tuyệt vời, đĩa ăn hôm nay rất cân bằng.');
+    }
+    $('#verdict').textContent = tips.join(' ');
+  }
+  $('#log').addEventListener('click', (e) => {
+    const b = e.target.closest('.x'); if (!b) return;
+    const log = store.get(key(), []); log.splice(+b.dataset.i, 1); store.set(key(), log); renderDiary();
+  });
+
+  // ---------- 3. Thực đơn ----------
+  let menuIdx = 0, current = null;
+  function renderMenu() {
+    if (!T) return;
+    const list = T.veg ? menus.chay : menus.man;
+    const m = list[menuIdx % list.length];
+    let base = 0;
+    for (const items of Object.values(m.meals)) for (const [n, q] of items) base += nutOf(n, q).kcal;
+    const s = T.kcal / base;
+    let tot = { kcal: 0, p: 0 };
+    current = [];
+    $('#menuName').textContent = m.name + (T.veg ? ' (chay)' : '');
+    $('#menu').innerHTML = Object.entries(m.meals).map(([meal, items]) => {
+      let mk = 0;
+      const lis = items.map(([n, q]) => {
+        const qq = Math.round(q * s * 4) / 4 || 0.25;
+        const v = nutOf(n, qq); mk += v.kcal; tot.kcal += v.kcal; tot.p += v.p;
+        current.push({ name: n, n: qq, meal });
+        return `<li><span>${n}</span><small>${qq.toLocaleString('vi-VN')} × ${v.f.unit} · ${fmt(v.g)} g</small></li>`;
+      }).join('');
+      return `<div class="mcard"><h4>${meal}<span>${fmt(mk)} kcal</span></h4><ul>${lis}</ul></div>`;
+    }).join('');
+    $('#menuTotal').textContent = `${fmt(tot.kcal)} kcal · ${fmt(tot.p)} g đạm`;
+  }
+  $('#swap').addEventListener('click', () => { menuIdx++; renderMenu(); });
+  $('#useMenu').addEventListener('click', () => {
+    dayEl.value = today();
+    const log = store.get(key(), []).concat(current);
+    store.set(key(), log); renderDiary();
+    $('#nhat-ky').scrollIntoView();
+  });
+
+  calc();
+</script>
+
+<style is:global>
+  .nut .page-head .eyebrow { color: var(--wood); letter-spacing: .3em; text-transform: uppercase; font-size: .72rem; font-weight: 500; margin: 0; }
+  .nut .page-head h1 em { color: var(--wood); }
+  .nut-steps { position: sticky; top: 74px; z-index: 10; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 auto 10px; }
+  .nut-steps a { background: rgba(255,255,255,.9); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px 6px 8px; text-decoration: none; color: var(--text); font-size: .85rem; }
+  .nut-steps a b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--wood-light); color: var(--wood-dark); font-weight: 500; font-size: .75rem; margin-right: 6px; }
+  .nut-steps a:hover { border-color: var(--wood); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 28px; padding: clamp(22px, 4vw, 48px); margin: 34px 0; scroll-margin-top: 130px; }
+  .panel-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 28px; }
+  .panel-head .num { font-family: var(--serif); font-size: 2.4rem; color: var(--wood); line-height: 1; min-width: 48px; }
+  .panel-head h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin: 0 0 4px; }
+  .panel-head p { margin: 0; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .form { display: grid; gap: 14px; }
+  .form label, .burn label, .diary-top label, .qty { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); letter-spacing: .02em; }
+  .nut input[type=number], .nut input[type=date], .nut input[type=search], .nut select { font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; outline: none; transition: border-color .2s, background .2s; }
+  .nut input:focus, .nut select:focus { border-color: var(--wood); background: #fff; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
+  .form label.check { display: flex; align-items: center; gap: 10px; font-size: .95rem; color: var(--text); cursor: pointer; }
+  .check input { accent-color: var(--wood); width: 18px; height: 18px; }
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: max-content; }
+  .seg label { cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; }
+  .seg span { display: block; padding: 6px 26px; border-radius: 999px; font-size: .9rem; transition: background .3s; }
+  .seg input:checked + span { background: var(--text); color: #fff; }
+  .seg input:focus-visible + span { outline: 2px solid var(--wood); }
+
+  .result { background: var(--bg); border-radius: 22px; padding: 26px; }
+  .big { position: relative; width: 190px; margin: 0 auto 18px; }
+  .big.small { width: 170px; }
+  .ring { width: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 6; }
+  .ring .track { stroke: var(--line); }
+  .ring .bar { stroke: var(--wood); stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+  .ring .bar.over { stroke: #9a8f86; }
+  .big-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.2; }
+  .big-text small { font-size: .72rem; color: var(--muted); }
+  .big-text strong { font-family: var(--serif); font-size: 2.8rem; font-weight: 500; color: #24282b; font-variant-numeric: lining-nums; }
+  .big.small .big-text strong { font-size: 2.3rem; }
+  .big-text span { font-size: .8rem; color: var(--wood-dark); }
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .m { background: #fff; border-radius: 14px; padding: 10px 6px; text-align: center; border-top: 3px solid; }
+  .m strong { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; font-variant-numeric: lining-nums; }
+  .m strong small { font-family: var(--sans); font-size: .7rem; color: var(--muted); margin-left: 2px; }
+  .m span { font-size: .74rem; color: var(--muted); }
+  .m-p { border-color: #8c6c48; --c: #8c6c48; }
+  .m-c { border-color: #d7bf95; --c: #d7bf95; }
+  .m-f { border-color: #9aa3aa; --c: #9aa3aa; }
+  .m-x { border-color: #a9b39a; --c: #a9b39a; }
+  .facts { display: grid; gap: 0; margin: 0; font-size: .9rem; }
+  .facts div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; text-align: right; font-weight: 400; }
+  .pill { font-size: .72rem; padding: 1px 10px; border-radius: 999px; margin-left: 4px; }
+  .pill.ok { background: #e9eee2; color: #5d6b4b; }
+  .pill.warn { background: var(--wood-light); color: var(--wood-dark); }
+  .hint { font-size: .88rem; color: var(--muted); margin: 14px 0 0; }
+
+  .burn { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .burn h3 { font-size: 1.4rem; margin: 0 0 14px; }
+  .burn-out { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; }
+  .burn-out strong { font-family: var(--serif); font-size: 2.2rem; font-weight: 500; color: var(--wood-dark); font-variant-numeric: lining-nums; }
+  .burn-out span { font-size: .85rem; color: var(--muted); }
+
+  .diary-top { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .diary-top label { min-width: 170px; }
+  .adder { display: grid; grid-template-columns: 1fr 120px auto; gap: 12px; align-items: end; }
+  .adder .btn { margin: 0; padding: 11px 28px; }
+  .search { position: relative; }
+  .sugg { position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--line); border-radius: 14px; list-style: none; margin: 0; padding: 6px; box-shadow: 0 18px 40px rgba(47,51,54,.1); max-height: 340px; overflow: auto; }
+  .sugg button { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+  .sugg button:hover, .sugg button:focus { background: var(--bg); }
+  .sugg small { color: var(--muted); white-space: nowrap; }
+  .sugg .none { padding: 10px 12px; color: var(--muted); font-size: .9rem; }
+  .picked { font-size: .9rem; color: var(--muted); min-height: 1.6em; margin: 10px 0 24px; }
+  .picked b, .picked strong { color: var(--text); font-weight: 500; }
+  .meal { margin-bottom: 18px; }
+  .meal h4, .mcard h4 { display: flex; justify-content: space-between; font-family: var(--serif); font-size: 1.25rem; font-weight: 500; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .meal h4 span, .mcard h4 span { font-family: var(--sans); font-size: .8rem; color: var(--wood-dark); font-weight: 400; }
+  .meal ul, .mcard ul { list-style: none; margin: 0; padding: 0; }
+  .meal li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: .93rem; }
+  .meal li > span { flex: 1; display: grid; line-height: 1.4; }
+  .meal small, .mcard small { color: var(--muted); font-size: .78rem; }
+  .meal li b { font-weight: 400; color: var(--wood-dark); }
+  .x { border: 0; background: none; color: var(--grey); font-size: 1.2rem; cursor: pointer; width: 28px; height: 28px; border-radius: 50%; }
+  .x:hover { background: var(--bg); color: var(--text); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; border: 1px dashed var(--line); border-radius: 18px; }
+  .empty p { margin: 4px 0; }
+  .summary { background: var(--bg); border-radius: 22px; padding: 24px; }
+  .bars { display: grid; gap: 10px; margin-bottom: 18px; }
+  .barrow { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; font-size: .85rem; }
+  .barrow .track { height: 8px; background: #fff; border-radius: 99px; overflow: hidden; }
+  .barrow i { display: block; height: 100%; background: var(--c); border-radius: 99px; transition: width .6s; }
+  .barrow b { font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .plate-wrap { display: flex; gap: 16px; align-items: center; }
+  .plate { width: 110px; flex-shrink: 0; transform: rotate(-90deg); }
+  .plate .rim { fill: #fff; stroke: var(--line); }
+  .plate .arcbg { fill: none; stroke: var(--stone); stroke-width: 18; }
+  .plate .arc { fill: none; stroke-width: 18; stroke: var(--c); transition: stroke-dasharray .6s; }
+  .legend { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+  .legend li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); border: 0; }
+  .legend b { font-weight: 500; }
+  .legend small { color: var(--muted); }
+  .summary .btn.ghost { padding: 6px 16px; font-size: .8rem; }
+
+  .menu-bar { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  .menu-bar strong { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+  .menu-bar .btn { margin: 0; }
+  .menu-bar .btn.ghost { margin-left: auto; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .mcard { background: var(--bg); border-radius: 18px; padding: 18px; }
+  .mcard li { display: grid; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: .92rem; line-height: 1.4; }
+  .mcard li:last-child { border: 0; }
+
+  .tip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .tip-grid > div { background: var(--bg); border-radius: 18px; padding: 18px; }
+  .tip-grid h3 { margin: 0 0 4px; font-size: 1.3rem; color: var(--wood-dark); }
+  .tip-grid p { margin: 0; font-size: .9rem; color: var(--muted); }
+
+  @media (max-width: 820px) {
+    .two { grid-template-columns: 1fr; }
+    .adder { grid-template-columns: 1fr 100px; }
+    .adder .btn { grid-column: 1 / -1; }
+    .nut-steps { top: 0; position: relative; }
+    .row3 { grid-template-columns: repeat(3, 1fr); }
+    .burn .row3 { grid-template-columns: 1fr 1fr; }
+    .burn-out { grid-column: 1 / -1; }
+    .menu-bar .btn.ghost { margin-left: 0; }
+    .panel { padding: 22px 16px; border-radius: 22px; }
+    .result, .summary { padding: 18px 14px; }
+    .m span { line-height: 1.3; display: block; }
+    .facts { font-size: .84rem; }
+    .facts dt { flex: 0 0 42%; line-height: 1.4; }
+    .facts dd { line-height: 1.4; }
+    .panel-head .num { font-size: 1.8rem; min-width: 34px; }
+  }
+</style>
