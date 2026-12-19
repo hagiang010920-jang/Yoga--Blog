@@ -1,6 +1,7 @@
 // Giáo án theo chủ đề. b = số nhịp thở giữ tư thế (mỗi bên nếu tư thế có 2 bên).
 // core: có trong bản ngắn (khoảng 10 phút).
 import { poseBySlug } from './poses.js';
+import { variationByKey } from './props.js';
 
 export const BREATH_SEC = 6; // ước lượng 1 nhịp thở chậm (hít vào + thở ra)
 
@@ -158,7 +159,54 @@ export const sequences = [
       { p: 'xac-chet', b: 30, core: true, note: 'Nằm nghiêng trái, hoặc ngả lưng lên gối dài kê cao đầu và ngực.' },
     ],
   },
+  {
+    id: 'yoga-tren-ghe', name: 'Yoga trên ghế giờ nghỉ', emoji: 'co-vai', props: ['ghe'],
+    lead: 'Tập ngay cạnh bàn làm việc với một chiếc ghế chắc chắn. Mỗi động tác là một phiên bản trên ghế có trong hướng dẫn của Yoga Journal.',
+    keys: ['ghe', 'tren ghe', 'van phong', 'nghi trua', 'ban lam viec', 'ngoi nhieu', 'khong co tham', 'chair', 'cong so'],
+    items: [
+      { p: 'ngoi-de', v: 'ghe', b: 6, core: true },
+      { p: 'meo-bo', v: 'ghe', b: 8, core: true },
+      { p: 'mat-bo', v: 'ghe', b: 5, core: true },
+      { p: 'van-xoan-ngoi', v: 'ghe', b: 5, core: true },
+      { p: 'lunge-thap', v: 'ghe', b: 5 },
+      { p: 'ran-ho-mang', v: 'ghe', b: 4 },
+      { p: 'cun-con', v: 'ghe', b: 6, core: true },
+      { p: 'gap-nguoi-dung', v: 'ghe', b: 6 },
+    ],
+  },
+  {
+    id: 'phuc-hoi', name: 'Phục hồi với gối và chăn', emoji: 'thu-gian', props: ['goi', 'chan', 'gach'],
+    lead: 'Nằm nghỉ lâu trên gối dài, chăn và gạch để cơ thể được đỡ hoàn toàn. Thời gian giữ lấy theo gợi ý của nguồn ở từng tư thế.',
+    keys: ['phuc hoi', 'restorative', 'goi', 'bolster', 'chan', 'nghi ngoi', 'thu gian', 'met', 'chua lanh', 'nhe nhang', 'cuoi tuan'],
+    items: [
+      { p: 'em-be', v: 'goi', b: 10, core: true, note: 'Nguồn gợi ý ít nhất 8 đến 10 nhịp thở sâu.' },
+      { p: 'cay-cau', v: 'gach-xuong-cung', b: 10, core: true, note: 'Nằm lâu tùy thấy thoải mái.' },
+      { p: 'goc-co-dinh-nam', v: 'chan', b: 10, note: 'Nguồn gợi ý bắt đầu 1 phút, tăng dần lên 5 đến 10 phút.' },
+      { p: 'chan-len-tuong', v: 'do', b: 50, core: true, note: 'Nguồn gợi ý ít nhất 10 phút nếu có thời gian.' },
+      { p: 'xac-chet', v: 'goi', b: 50, core: true, note: 'Nguồn gợi ý nằm ít nhất 5 phút.' },
+    ],
+  },
+  {
+    id: 'gach-va-day', name: 'Người mới với gạch và dây', emoji: 'nguoi-moi', props: ['gach', 'day', 'tuong'],
+    lead: 'Gạch đưa sàn lại gần tay, dây nối dài tầm với. Chuỗi này dùng chúng theo gợi ý của nguồn cho người có sau đùi, vai còn cứng.',
+    keys: ['gach', 'day', 'dung cu', 'nguoi moi', 'chua deo', 'cung', 'block', 'strap', 'ho tro'],
+    items: [
+      { p: 'nui', v: 'tuong', b: 4, core: true },
+      { p: 'cho-up-mat', v: 'tuong', b: 5, core: true },
+      { p: 'lunge-thap', v: 'gach', b: 5 },
+      { p: 'tam-giac', v: 'gach', b: 5, core: true },
+      { p: 'gap-nguoi-dung', v: 'gach', b: 6, core: true },
+      { p: 'gap-nguoi-ngoi', v: 'day', b: 8, core: true },
+      { p: 'em-be-hanh-phuc', v: 'day', b: 6 },
+      { p: 'cay-cau', v: 'gach-dui', b: 6 },
+      { p: 'xac-chet', v: 'goi', b: 20, core: true },
+    ],
+  },
 ];
+
+// Dáng và tên hiển thị của một mục trong giáo án (có thể là phiên bản dùng dụng cụ)
+export const itemFigure = (it) => (it.v && variationByKey[`${it.p}~${it.v}`]?.fig) || poseBySlug[it.p].figure;
+export const itemName = (it) => (it.v ? variationByKey[`${it.p}~${it.v}`].name : poseBySlug[it.p].vi);
 
 export const seqById = Object.fromEntries(sequences.map((s) => [s.id, s]));
 

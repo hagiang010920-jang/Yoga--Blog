@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import ProductBox from '../../components/ProductBox.astro';
+import { tools, variations } from '../../data/props.js';
+import { poseBySlug } from '../../data/poses.js';
+import { sequences, seqStats, itemFigure, itemName } from '../../data/sequences.js';
+
+const propSeqs = sequences.filter((s) => s.props);
+const count = Object.fromEntries(Object.keys(tools).map((t) => [t, variations.filter((v) => v.tools.includes(t)).length]));
+const poseCount = new Set(variations.map((v) => v.p)).size;
+const sv = (d) => `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONS = {
+  gach: sv('<path d="M8 16l12-5 12 5v12l-12 5-12-5z"/><path d="M8 16l12 5 12-5M20 21v12"/>'),
+  day: sv('<path d="M6 30c6-14 10 4 16-10s8-6 12-8"/><circle cx="6" cy="30" r="2"/><circle cx="34" cy="12" r="2"/>'),
+  goi: sv('<rect x="5" y="15" width="30" height="11" rx="5.5"/><path d="M11 15.5v10M29 15.5v10"/>'),
+  chan: sv('<path d="M7 14h26v4H7zM7 20h26v4H7zM7 26h26v4H7z"/>'),
+  ghe: sv('<path d="M12 6v28M12 20h16M14 20v14M27 20v14"/>'),
+  tuong: sv('<path d="M10 5v30"/><path d="M10 10h5M10 17h5M10 24h5M10 31h5"/><circle cx="25" cy="12" r="3"/><path d="M25 15v10l-3 9M25 25l3 9M25 18l-4 5"/>'),
+};
+---
+<Base title="Tập Yoga với dụng cụ: gạch, dây, gối dài, chăn, ghế, tường" description={`${variations.length} cách dùng gạch, dây Yoga, gối dài, chăn, ghế và tường cho ${poseCount} tư thế, có hình minh họa và nguồn Yoga Journal. Kèm giáo án Yoga trên ghế, Yoga phục hồi và giáo án cho người mới.`}>
+  <div class="wrap ga dc">
+    <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> Tập với dụng cụ</nav>
+    <header class="ga-head">
+      <p class="eyebrow">Tập với dụng cụ</p>
+      <h1>Bạn đang có dụng cụ gì?</h1>
+      <p class="lead">Trong các hướng dẫn của Yoga Journal, gạch giúp đưa sàn lại gần tay, dây nối dài tầm với, còn gối và chăn đỡ cơ thể để giữ tư thế lâu và dễ chịu hơn. Chọn thứ bạn có, trang sẽ lọc ra cách dùng cho từng tư thế.</p>
+      <div class="dc-tools" role="group" aria-label="Chọn dụng cụ">
+        {Object.entries(tools).map(([id, t]) => (
+          <button type="button" class={`dc-tool t-${id}`} data-tool={id} aria-pressed="false">
+            <span class="dc-ico" aria-hidden="true" set:html={ICONS[id]} />
+            <span class="dc-name">{t.name}</span>
+            <span class="dc-n">{count[id]} cách</span>
+          </button>
+        ))}
+      </div>
+      <p class="dc-status" id="dcStatus" aria-live="polite">Đang hiện tất cả {variations.length} cách dùng.</p>
+    </header>
+
+    <section>
+      <h2 class="ga-h2">Giáo án dùng dụng cụ</h2>
+      <div class="seq-list">
+        {propSeqs.map((s) => {
+          const f = seqStats(s);
+          return (
+            <a class="seq-card" href={`/giao-an/${s.id}`} data-tools={s.props.join(' ')}>
+              <div class="seq-strip">
+                {s.items.slice(0, 6).map((it) => <span><Stick def={itemFigure(it)} title={itemName(it)} /></span>)}
+              </div>
+              <div class="seq-text">
+                <h3>{s.name}</h3>
+                <p>{s.lead}</p>
+                <span class="meta">{f.count} tư thế · ~{f.minutes} phút · {s.props.map((t) => tools[t].short).join(', ')}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section>
+      <h2 class="ga-h2">Cách dùng cho từng tư thế</h2>
+      <div class="pp-grid dc-grid" id="dcGrid">
+        {variations.map((v) => {
+          const pose = poseBySlug[v.p];
+          return (
+            <article class="pp-card" data-tools={v.tools.join(' ')}>
+              <div class={`pp-fig${v.fig ? '' : ' is-base'}`}>
+                <Stick def={v.fig || pose.figure} title={v.name} />
+                {v.alt && <Stick def={v.alt} title={v.name} />}
+              </div>
+              <h4>{v.name}</h4>
+              <p class="tool-chips">{v.tools.map((t) => <span class={`tool t-${t}`}>{tools[t].short}</span>)}</p>
+              <ol>{v.how.map((s) => <li>{s}</li>)}</ol>
+              <p class="pp-link"><a href={`/tu-the/${v.p}`}>Hướng dẫn đầy đủ: {pose.vi} →</a></p>
+            </article>
+          );
+        })}
+      </div>
+      <p class="dc-empty" id="dcEmpty" hidden>Chưa có cách dùng nào cho dụng cụ này.</p>
+      <p class="sources">Mọi cách dùng được tóm lược và Việt hóa từ mục biến thể và mẹo trong trang tư thế của Yoga Journal (link nguồn ở trang từng tư thế). Hình mờ: chưa có hình riêng cho phiên bản dụng cụ, đang hiện dáng gốc. Thông tin chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>
+    </section>
+
+    <section>
+      <h2 class="ga-h2">Chưa có dụng cụ?</h2>
+      <p class="lead">Các trang nguồn có gợi ý đồ thay thế: không có gạch thì dùng gối cứng hoặc một chồng sách nhỏ; không có dây thì dùng thắt lưng, hoặc áo khoác buộc hai tay áo lại. Nếu muốn mua, đây là những món mình đã chọn:</p>
+      <ProductBox ids={['gach-yoga', 'day-yoga', 'goi-bolster']} />
+    </section>
+  </div>
+</Base>
+
+<script>
+  const btns = [...document.querySelectorAll('.dc-tool')];
+  const cards = [...document.querySelectorAll('#dcGrid .pp-card')];
+  const seqs = [...document.querySelectorAll('.dc .seq-card')];
+  const status = document.getElementById('dcStatus');
+  const empty = document.getElementById('dcEmpty');
+  const names = Object.fromEntries(btns.map((b) => [b.dataset.tool, b.querySelector('.dc-name').textContent.toLowerCase()]));
+  const apply = () => {
+    const on = btns.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.tool);
+    const match = (el) => !on.length || el.dataset.tools.split(' ').some((t) => on.includes(t));
+    let n = 0;
+    cards.forEach((c) => { const m = match(c); c.hidden = !m; if (m) n++; });
+    seqs.forEach((c) => (c.hidden = !match(c)));
+    empty.hidden = n > 0;
+    status.textContent = on.length ? `${n} cách dùng với ${on.map((t) => names[t]).join(', ')}.` : `Đang hiện tất cả ${cards.length} cách dùng.`;
+    const q = new URL(location.href);
+    on.length ? q.searchParams.set('co', on.join(',')) : q.searchParams.delete('co');
+    history.replaceState(null, '', q);
+  };
+  btns.forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); apply(); }));
+  const pre = (new URLSearchParams(location.search).get('co') || '').split(',');
+  btns.forEach((b) => pre.includes(b.dataset.tool) && b.setAttribute('aria-pressed', 'true'));
+  apply();
+</script>
+

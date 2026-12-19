@@ -4,7 +4,7 @@ import Stick from '../../components/Stick.astro';
 import BodyMap from '../../components/BodyMap.astro';
 import { figures } from '../../data/pose-figures.js';
 import { stickSVG } from '../../lib/stick.js';
-import { sequences, seqStats } from '../../data/sequences.js';
+import { sequences, seqStats, itemFigure, itemName } from '../../data/sequences.js';
 import { poses, poseBySlug } from '../../data/poses.js';
 
 const chips = [
@@ -73,10 +73,10 @@ const data = {
           return (
             <a class="seq-card" href={`/giao-an/${s.id}`} data-id={s.id}>
               <div class="seq-strip">
-                {s.items.slice(0, 6).map((it) => <span><Stick def={poseBySlug[it.p].figure} title={poseBySlug[it.p].vi} /></span>)}
+                {s.items.slice(0, 6).map((it) => <span><Stick def={itemFigure(it)} title={itemName(it)} /></span>)}
               </div>
               <div class="seq-text">
-                <h3>{s.name}{s.prenatal && <span class="chip bau-can-than">Mẹ bầu</span>}{s.therapy && <span class="chip soft">Trị liệu nhẹ</span>}</h3>
+                <h3>{s.name}{s.prenatal && <span class="chip bau-can-than">Mẹ bầu</span>}{s.therapy && <span class="chip soft">Trị liệu nhẹ</span>}{s.props && <span class="chip soft">Có dụng cụ</span>}</h3>
                 <p>{s.lead}</p>
                 <span class="meta">{f.count} tư thế · ~{f.minutes} phút <span class="short-meta">· bản ngắn ~{sh.minutes} phút</span></span>
               </div>
@@ -86,6 +86,13 @@ const data = {
       </div>
     </section>
 
+    <section class="lib-cta">
+      <div>
+        <h2>Tập với dụng cụ</h2>
+        <p>Gạch, dây, gối dài, chăn, ghế hay bức tường: chọn thứ bạn đang có để xem cách dùng cho từng tư thế, kèm 3 giáo án dùng dụng cụ.</p>
+      </div>
+      <a class="btn ghost" href="/giao-an/dung-cu">Chọn dụng cụ →</a>
+    </section>
     <section class="lib-cta">
       <div>
         <h2>Thư viện tư thế</h2>
