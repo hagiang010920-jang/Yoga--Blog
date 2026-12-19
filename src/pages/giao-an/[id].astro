@@ -15,7 +15,7 @@ const items = seq.items.map((it, i) => ({ ...it, pose: poseBySlug[it.p], i }));
 const figs = Object.fromEntries(items.map((it) => [it.p, it.pose.figure]));
 const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
 ---
-<Base title={`Giáo án Yoga: ${seq.name}`} description={`${seq.lead} Giáo án ${full.count} tư thế, khoảng ${full.minutes} phút, có hình minh họa, lỗi sai thường gặp và cách chỉnh.`}>
+<Base csp={"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'self'"} title={`Giáo án Yoga: ${seq.name}`} description={`${seq.lead} Giáo án ${full.count} tư thế, khoảng ${full.minutes} phút, có hình minh họa, lỗi sai thường gặp và cách chỉnh.`}>
   <div class="wrap ga" data-breath={BREATH_SEC}>
     <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> {seq.name}</nav>
     <header class="ga-head">
@@ -55,7 +55,7 @@ const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
           </li>
         ))}
       </ol>
-      <p class="sheet-legend"><span class="dot"></span> Vùng vàng sáng: nơi bạn sẽ cảm nhận rõ nhất. Nét xám nhạt: tay hoặc chân phía xa. 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
+      <p class="sheet-legend">Trong chế độ tập có <b>Gương AI</b>: bật camera để được nhắc chỉnh tư thế. 🔒 Hình ảnh chỉ xử lý trên máy bạn, không lưu, không gửi đi.<br/><span class="dot"></span> Vùng vàng sáng: nơi bạn sẽ cảm nhận rõ nhất. Nét xám nhạt: tay hoặc chân phía xa. 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
     </section>
 
     <section class="ga-details">

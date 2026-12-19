@@ -1,8 +1,9 @@
 // Gương AI: nhận dáng người qua camera ngay trên máy (MediaPipe Pose Landmarker, miễn phí),
-// so góc các khớp với dáng mẫu và đưa ra lời nhắc chỉnh. Không gửi hình ảnh đi đâu.
-const VER = '1.5.0';
-const CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
-const MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+// so góc các khớp với dáng mẫu và đưa ra lời nhắc chỉnh.
+// BẢO MẬT: thư viện, bộ máy WASM và mô hình đều đặt ngay trên web này (/mediapipe), không gọi dịch vụ bên ngoài.
+// Khung hình camera chỉ được xử lý trong bộ nhớ trình duyệt, không lưu, không gửi đi đâu.
+const CDN = '/mediapipe';
+const MODEL = '/mediapipe/pose_landmarker_lite.task';
 
 const norm = (a) => ((a % 360) + 360) % 360;
 const elev = (a) => { const e = norm(a); return e > 180 ? 360 - e : e; }; // 0 = hướng lên, 180 = hướng xuống
@@ -83,7 +84,7 @@ export async function startMirror({ video, canvas, getTarget, onUpdate, onStatus
   await video.play();
   onStatus?.('Đang tải bộ nhận dáng (lần đầu khoảng 6 MB)…');
   const { FilesetResolver, PoseLandmarker } = await import(/* @vite-ignore */ `${CDN}/vision_bundle.mjs`);
-  const fs = await FilesetResolver.forVisionTasks(`${CDN}/wasm`);
+  const fs = await FilesetResolver.forVisionTasks(CDN);
   let lmk;
   try { lmk = await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 1 }); }
   catch (e) { lmk = await PoseLandmarker.createFromOptions(fs, { baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' }, runningMode: 'VIDEO', numPoses: 1 }); }

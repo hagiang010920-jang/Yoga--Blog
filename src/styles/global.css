@@ -439,3 +439,5 @@ article.post .breath { margin: 28px 0; padding: 30px 20px; background: var(--bg)
 }
 .bd-item .bd-info a { display: block; padding: 0; text-align: left; height: auto; }
 .bd-info { text-align: left; }
+.pl-private { position: absolute; left: 14px; top: 14px; margin: 0; background: rgba(47,51,54,.72); color: #fff; font-size: .74rem; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+.privacy-note { max-width: 820px; }

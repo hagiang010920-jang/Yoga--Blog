@@ -2,13 +2,14 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 import Lotus from '../components/Lotus.astro';
-const { title, description = site.tagline } = Astro.props;
+const { title, description = site.tagline, csp } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 ---
 <!doctype html>
 <html lang="vi">
   <head>
     <meta charset="utf-8" />
+    {csp && <meta http-equiv="Content-Security-Policy" content={csp} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
