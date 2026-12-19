@@ -10,13 +10,13 @@ const mid = (p, q, k = 0.5) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) *
 // [nhãn, điểm trên cơ thể, phía nhãn, giáo án, câu tìm]
 const spots = [
   ['Đầu óc căng, khó ngủ', [sk.head[0], sk.head[1] - 1], 'L', 'ngu-ngon'],
-  ['Cổ, gáy', mid(sk.neck, sk.head, 0.15), 'R', 'co-vai-gay'],
-  ['Vai', sk.shA, 'R', 'co-vai-gay'],
-  ['Ngực, gù lưng', mid(sk.mid, sk.neck, 0.45), 'L', 'mo-nguc'],
-  ['Lưng dưới', mid(sk.hip, sk.mid, 0.55), 'R', 'lung-duoi'],
-  ['Hông, háng', sk.hpR, 'L', 'mo-hong'],
-  ['Sau đùi, chân', mid(sk.hpL, sk.l.j, 0.7), 'R', 'sau-dui'],
-  ['Bàn chân, thăng bằng', sk.r.e, 'L', 'can-bang'],
+  ['Mỏi cổ, gáy', mid(sk.neck, sk.head, 0.15), 'R', 'co-vai-gay'],
+  ['Mỏi vai', sk.shA, 'R', 'co-vai-gay'],
+  ['Gù lưng, tức ngực', mid(sk.mid, sk.neck, 0.45), 'L', 'mo-nguc'],
+  ['Mỏi lưng dưới', mid(sk.hip, sk.mid, 0.55), 'R', 'lung-duoi'],
+  ['Cứng hông, háng', sk.hpR, 'L', 'mo-hong'],
+  ['Căng sau đùi', mid(sk.hpL, sk.l.j, 0.7), 'R', 'sau-dui'],
+  ['Chân yếu, dễ chao', sk.r.e, 'L', 'can-bang'],
 ].map(([label, p, side, seq], i) => ({ label, p: pct(p), side, seq, y: 9 + i * 11.5 }));
 const svg = stickSVG(def, { title: 'Bản đồ cơ thể' });
 ---
