@@ -127,6 +127,16 @@ import Icon from '../components/Icon.astro';
           <button class="btn ghost" type="button" id="clear">Xóa nhật ký ngày này</button>
         </div>
       </div>
+
+      <div class="history">
+        <div class="hist-head">
+          <h3>Lịch sử ăn uống</h3>
+          <span class="meta" id="histAvg"></span>
+          <button class="btn ghost" type="button" id="exportCsv">Tải về (Excel)</button>
+        </div>
+        <p class="hint">Mỗi ngày bạn ghi đều được lưu lại. Bấm vào một ngày để xem lại hoặc sửa.</p>
+        <div class="hist" id="hist"></div>
+      </div>
     </section>
 
     <!-- 3. THỰC ĐƠN -->
@@ -354,7 +364,39 @@ import Icon from '../components/Icon.astro';
       if (!tips.length) tips.push(left > T.kcal * 0.3 ? 'Mọi thứ đang cân đối. Nhớ ăn đủ các bữa còn lại nhé.' : 'Tuyệt vời, đĩa ăn hôm nay rất cân bằng.');
     }
     $('#verdict').textContent = tips.join(' ');
+    renderHistory();
   }
+
+  // ---------- Lịch sử ----------
+  const allDays = () => Object.keys(localStorage).filter((k) => k.startsWith('nut-log-')).map((k) => k.slice(8)).sort().reverse();
+  const dayTotals = (d) => store.get('nut-log-' + d, []).reduce((t, it) => { const v = nutOf(it.name, it.n); if (v) { t.kcal += v.kcal; t.p += v.p; t.n++; } return t; }, { kcal: 0, p: 0, n: 0 });
+  const viDate = (d) => { const [y, m, dd] = d.split('-'); const w = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(+y, m - 1, +dd).getDay()]; return [w, `${dd}/${m}`]; };
+  function renderHistory() {
+    const days = allDays().map((d) => [d, dayTotals(d)]).filter(([, t]) => t.n);
+    if (!days.length) { $('#hist').innerHTML = '<p class="hint">Chưa có ngày nào được ghi.</p>'; $('#histAvg').textContent = ''; return; }
+    const recent = days.slice(0, 7);
+    $('#histAvg').textContent = `${days.length} ngày đã ghi · trung bình 7 ngày gần nhất ${fmt(recent.reduce((s, [, t]) => s + t.kcal, 0) / recent.length)} kcal/ngày`;
+    $('#hist').innerHTML = days.slice(0, 60).map(([d, t]) => {
+      const [w, dm] = viDate(d), fr = t.kcal / T.kcal;
+      const cls = fr > 1.1 ? 'hi' : fr < 0.7 ? 'lo' : 'ok';
+      return `<button type="button" class="hday ${d === dayEl.value ? 'on' : ''}" data-d="${d}"><small>${w}</small><b>${dm}</b><i class="hbar"><i class="${cls}" style="height:${Math.min(100, fr * 80)}%"></i></i><span>${fmt(t.kcal)}</span></button>`;
+    }).join('');
+  }
+  $('#hist').addEventListener('click', (e) => {
+    const b = e.target.closest('.hday'); if (!b) return;
+    dayEl.value = b.dataset.d; renderDiary(); $('#nhat-ky').scrollIntoView();
+  });
+  $('#exportCsv').addEventListener('click', () => {
+    const rows = [['Ngày', 'Bữa', 'Món', 'Số phần', 'Gam', 'Kcal', 'Đạm (g)', 'Tinh bột (g)', 'Chất béo (g)', 'Chất xơ (g)']];
+    for (const d of allDays().reverse()) for (const it of store.get('nut-log-' + d, [])) {
+      const v = nutOf(it.name, it.n); if (!v) continue;
+      rows.push([d, it.meal, it.name, it.n, Math.round(v.g), Math.round(v.kcal), ...[v.p, v.c, v.fat, v.x].map((x) => x.toFixed(1))]);
+    }
+    const csv = '\ufeff' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'nhat-ky-an-uong.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
   $('#log').addEventListener('click', (e) => {
     const b = e.target.closest('.x'); if (!b) return;
     const log = store.get(key(), []); log.splice(+b.dataset.i, 1); store.set(key(), log); renderDiary();
@@ -501,6 +543,19 @@ import Icon from '../components/Icon.astro';
   .legend small { color: var(--muted); }
   .summary .btn.ghost { padding: 6px 16px; font-size: .8rem; }
 
+  .history { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .hist-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+  .hist-head h3 { font-size: 1.4rem; margin: 0; }
+  .hist-head .btn { margin: 0 0 0 auto; padding: 6px 16px; font-size: .8rem; }
+  .hist { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 10px; }
+  .hday { flex: 0 0 64px; display: grid; justify-items: center; gap: 2px; background: var(--bg); border: 1px solid transparent; border-radius: 14px; padding: 8px 4px; cursor: pointer; font: inherit; color: var(--text); }
+  .hday:hover, .hday.on { border-color: var(--wood); background: #fff; }
+  .hday small { font-size: .7rem; color: var(--muted); }
+  .hday b { font-weight: 500; font-size: .85rem; }
+  .hday span { font-size: .72rem; color: var(--wood-dark); }
+  .hbar { display: flex; align-items: flex-end; width: 10px; height: 54px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 4px 0; }
+  .hbar i { display: block; width: 100%; border-radius: 99px; }
+  .hbar .ok { background: var(--wood); } .hbar .lo { background: #d7bf95; } .hbar .hi { background: #9a8f86; }
   .menu-bar { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; margin-bottom: 18px; }
   .menu-bar strong { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
   .menu-bar .btn { margin: 0; }
