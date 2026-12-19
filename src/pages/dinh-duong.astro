@@ -95,7 +95,7 @@ import Icon from '../components/Icon.astro';
 
     <!-- 2. NHẬT KÝ -->
     <section id="nhat-ky" class="panel">
-      <div class="panel-head"><span class="num">02</span><div><h2>Hôm nay bạn đã ăn gì?</h2><p>Gõ tên món (không cần dấu), chọn số phần. Hơn 100 món Việt quen thuộc. Calo của món nấu sẵn (phở, cơm tấm...) là ước tính, vì mỗi quán nấu một khác.</p></div></div>
+      <div class="panel-head"><span class="num">02</span><div><h2>Hôm nay bạn đã ăn gì?</h2><p>Gõ tên món (không cần dấu), chọn số phần hoặc nhập số gam. 112 món, số liệu lấy nguyên từ Bảng thành phần thực phẩm Việt Nam (Viện Dinh dưỡng) và USDA, món nào cũng ghi mã nguồn.</p></div></div>
       <div class="diary-top">
         <label>Ngày <input type="date" id="day" /></label>
         <label>Bữa
@@ -109,7 +109,7 @@ import Icon from '../components/Icon.astro';
           <input type="search" id="q" placeholder="Ví dụ: pho bo, ca hoi, chuoi..." aria-label="Tìm món ăn" />
           <ul id="sugg" class="sugg" hidden></ul>
         </div>
-        <label class="qty">Số phần<input type="number" id="qty" min="0.25" step="0.25" value="1" inputmode="decimal" /></label>
+        <label class="qty">Lượng<span class="qty-in"><input type="number" id="qty" min="0.25" step="0.25" value="1" inputmode="decimal" /><select id="qtyUnit" aria-label="Đơn vị"><option value="portion">phần</option><option value="gram">gam</option></select></span></label>
         <button class="btn" id="add" type="button">Thêm</button>
       </div>
       <p class="picked" id="picked">Chưa chọn món.</p>
@@ -163,7 +163,7 @@ import Icon from '../components/Icon.astro';
         <div><h3>Một chút chất béo lành</h3><p>Bơ, hạt, dầu ô liu, cá béo. Khoảng một đầu ngón cái mỗi bữa.</p></div>
       </div>
       <p>Ăn no cách buổi tập <strong>2 đến 3 tiếng</strong>, ăn nhẹ (một quả chuối, vài hạt) cách <strong>30 đến 60 phút</strong>. Xem thêm: <a href="/bai-viet/an-gi-truoc-va-sau-khi-tap-yoga">Ăn gì trước và sau khi tập Yoga</a>.</p>
-      <p class="note"><strong>Lưu ý:</strong> Số liệu là ước tính theo công thức Mifflin-St Jeor và bảng thành phần thực phẩm, dùng để tham khảo. Mẹ bầu, mẹ cho con bú, người có bệnh lý (tiểu đường, thận, tim mạch) hoặc rối loạn ăn uống nên hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.</p>
+      <p class="note"><strong>Lưu ý:</strong> Nhu cầu được tính theo công thức Mifflin-St Jeor và khuyến nghị DRI. Giá trị dinh dưỡng món ăn lấy theo Viện Dinh dưỡng và USDA cho 100 g; khối lượng mỗi "phần" là mức thường gặp, món thực tế có thể khác, nên nhập số gam nếu bạn cân được. Kết quả chỉ để tham khảo. Mẹ bầu, mẹ cho con bú, người có bệnh lý (tiểu đường, thận, tim mạch) hoặc rối loạn ăn uống nên hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi thay đổi chế độ ăn.</p>
       <p class="sources">Nguồn khoa học: <a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" rel="nofollow noopener" target="_blank">Mifflin-St Jeor (1990), công thức năng lượng nền</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/14726171/" rel="nofollow noopener" target="_blank">WHO (2004), BMI cho người châu Á (ngưỡng 23 và 25 theo WHO Tây Thái Bình Dương, đang dùng ở Việt Nam)</a> · <a href="https://nap.nationalacademies.org/catalog/10490" rel="nofollow noopener" target="_blank">Viện Y khoa Hoa Kỳ (IOM), Nhu cầu khuyến nghị (DRI): năng lượng mẹ bầu, cho con bú, đạm, chất béo, tinh bột, chất xơ</a> · <a href="https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf?ext=.pdf" rel="nofollow noopener" target="_blank">ACSM, Hội Dinh dưỡng Hoa Kỳ và Canada (2016), dinh dưỡng cho người tập luyện</a> · <a href="https://www.efsa.europa.eu/en/efsajournal/pub/1459" rel="nofollow noopener" target="_blank">EFSA (2010), nhu cầu nước</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/38242596/" rel="nofollow noopener" target="_blank">Compendium of Physical Activities 2024, calo khi tập</a> · <a href="https://viendinhduong.vn/" rel="nofollow noopener" target="_blank">Viện Dinh dưỡng Quốc gia, Bảng thành phần thực phẩm Việt Nam</a> · <a href="https://fdc.nal.usda.gov/" rel="nofollow noopener" target="_blank">USDA FoodData Central</a></p>
     </section>
   </div>
@@ -299,23 +299,31 @@ import Icon from '../components/Icon.astro';
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('.search')) sugg.hidden = true; });
   function pick(f) {
-    picked = f; q.value = f.name; sugg.hidden = true; showPicked();
+    picked = f; q.value = f.name; sugg.hidden = true;
+    if ($('#qtyUnit').value === 'gram') $('#qty').value = f.g;
+    showPicked();
     $('#qty').focus(); $('#qty').select();
   }
+  const portions = () => { const v = +$('#qty').value || 0; return $('#qtyUnit').value === 'gram' ? v / picked.g : v; };
+  $('#qtyUnit').addEventListener('input', () => {
+    const gram = $('#qtyUnit').value === 'gram';
+    $('#qty').step = gram ? 5 : 0.25; $('#qty').min = gram ? 1 : 0.25;
+    $('#qty').value = gram ? (picked ? picked.g : 100) : 1; showPicked();
+  });
   function showPicked() {
     if (!picked) return;
-    const n = +$('#qty').value || 0, g = picked.g * n, r = g / 100;
-    $('#picked').innerHTML = `<strong>${picked.name}</strong>: ${n.toLocaleString('vi-VN')} × ${picked.unit} (${fmt(g)} g) = <b>${fmt(picked.kcal * r)} kcal</b> · đạm ${fmt(picked.p * r)} g · tinh bột ${fmt(picked.c * r)} g · béo ${fmt(picked.f * r)} g`;
+    const n = portions(), g = picked.g * n, r = g / 100;
+    $('#picked').innerHTML = `<strong>${picked.name}</strong>: ${(Math.round(n * 100) / 100).toLocaleString('vi-VN')} × ${picked.unit} (${fmt(g)} g) = <b>${fmt(picked.kcal * r)} kcal</b> · đạm ${fmt(picked.p * r)} g · tinh bột ${fmt(picked.c * r)} g · béo ${fmt(picked.f * r)} g<span class="src">Nguồn: ${picked.src}</span>`;
   }
   $('#qty').addEventListener('input', showPicked);
   $('#qty').addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
   function add() {
     if (!picked) { q.focus(); return; }
-    const n = +$('#qty').value; if (!(n > 0)) return;
+    const n = Math.round(portions() * 1000) / 1000; if (!(n > 0)) return;
     const log = store.get(key(), []);
     log.push({ name: picked.name, n, meal: $('#meal').value });
     store.set(key(), log);
-    picked = null; q.value = ''; $('#qty').value = 1; $('#picked').textContent = 'Đã thêm. Chọn món tiếp theo.';
+    picked = null; q.value = ''; $('#qty').value = $('#qtyUnit').value === 'gram' ? 100 : 1; $('#picked').textContent = 'Đã thêm. Chọn món tiếp theo.';
     renderDiary(); q.focus();
   }
   $('#add').addEventListener('click', add);
@@ -338,7 +346,7 @@ import Icon from '../components/Icon.astro';
     $('#log').innerHTML = log.length ? order.filter((m) => groups[m]).map((m) => {
       const sum = groups[m].reduce((s, x) => s + x.v.kcal, 0);
       return `<div class="meal"><h4>${m}<span>${fmt(sum)} kcal</span></h4><ul>${groups[m].map((x) =>
-        `<li><span>${x.name}<small>${x.n.toLocaleString('vi-VN')} × ${x.v.f.unit}</small></span><b>${fmt(x.v.kcal)}</b><button type="button" class="x" data-i="${x.i}" aria-label="Xóa ${x.name}">×</button></li>`).join('')}</ul></div>`;
+        `<li title="Nguồn: ${x.v.f.src}"><span>${x.name}<small>${fmt(x.v.g)} g (${(Math.round(x.n * 100) / 100).toLocaleString('vi-VN')} × ${x.v.f.unit})</small></span><b>${fmt(x.v.kcal)}</b><button type="button" class="x" data-i="${x.i}" aria-label="Xóa ${x.name}">×</button></li>`).join('')}</ul></div>`;
     }).join('') : '<div class="empty"><p>Nhật ký trống.</p><p>Tìm món ở ô phía trên, hoặc chép thực đơn gợi ý ở bước 3.</p></div>';
 
     $('#eaten').textContent = fmt(tot.kcal);
@@ -506,8 +514,12 @@ import Icon from '../components/Icon.astro';
 
   .diary-top { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .diary-top label { min-width: 170px; }
-  .adder { display: grid; grid-template-columns: 1fr 120px auto; gap: 12px; align-items: end; }
+  .adder { display: grid; grid-template-columns: 1fr 190px auto; gap: 12px; align-items: end; }
   .adder .btn { margin: 0; padding: 11px 28px; }
+  .qty-in { display: flex; gap: 6px; }
+  .qty-in input { min-width: 0; }
+  .qty-in select { width: 84px !important; flex-shrink: 0; padding-left: 8px !important; }
+  .src { display: block; font-size: .72rem; color: var(--grey); }
   .search { position: relative; }
   .sugg { position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border: 1px solid var(--line); border-radius: 14px; list-style: none; margin: 0; padding: 6px; box-shadow: 0 18px 40px rgba(47,51,54,.1); max-height: 340px; overflow: auto; }
   .sugg button { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
@@ -575,7 +587,7 @@ import Icon from '../components/Icon.astro';
 
   @media (max-width: 820px) {
     .two { grid-template-columns: 1fr; }
-    .adder { grid-template-columns: 1fr 100px; }
+    .adder { grid-template-columns: 1fr; }
     .adder .btn { grid-column: 1 / -1; }
     .nut-steps { top: 0; position: relative; }
     .row3 { grid-template-columns: repeat(3, 1fr); }
