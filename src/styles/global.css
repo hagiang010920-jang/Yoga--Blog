@@ -106,3 +106,14 @@ footer.site .lotus { margin-bottom: 12px; }
   .hero-art { max-width: 330px; grid-row: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Trang hướng dẫn cách thở */
+article.post h3 { font-size: 1.35rem; margin: 1.6em 0 .3em; color: var(--wood-dark); }
+article.post .tag + .tag { margin-left: 6px; }
+article.post .breath { margin: 28px 0; padding: 30px 20px; background: var(--bg); }
+.breath-link { display: inline-block; margin-top: 8px; font-size: .9rem; }
+.table-wrap { overflow-x: auto; margin: 14px 0; }
+.table-wrap table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.table-wrap th, .table-wrap td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table-wrap th { font-weight: 500; color: var(--wood-dark); background: var(--bg); }
+.sources { font-size: .82rem; color: var(--muted); margin-top: 28px; }
