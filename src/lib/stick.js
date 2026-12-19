@@ -58,10 +58,12 @@ export function stickSVG(def, opts = {}) {
   const minY = Math.min(...pts.map((p) => p[1])), maxY = Math.max(...pts.map((p) => p[1]));
   const groundY = bodyMaxY + 1.3;
   const w = maxX - minX, h = Math.max(groundY, maxY) - minY;
-  const side = Math.max(w, h, 92) + 14;
-  const cx = (minX + maxX) / 2;
-  const vx = cx - side / 2;
-  const vy = def.top ? (minY + maxY) / 2 - side / 2 : groundY + 6 - side;
+  let side = Math.max(w, h, 92) + 14;
+  let cx = (minX + maxX) / 2;
+  let vx = cx - side / 2;
+  let vy = def.top ? (minY + maxY) / 2 - side / 2 : groundY + 6 - side;
+  if (opts.view) { [vx, vy, side] = opts.view; cx = vx + side / 2; }
+  if (opts.onlyView) return [vx, vy, side];
 
   const ink = opts.wrong ? '#8f959b' : '#3f4448';
   const far = def.front ? ink : opts.wrong ? '#c9ccd0' : '#b5b9bd';
@@ -94,7 +96,7 @@ export function stickSVG(def, opts = {}) {
   const tf = opts.mirror ? ` transform="translate(${f1(2 * cx)} 0) scale(-1 1)"` : '';
   const size = opts.size ? ` width="${opts.size}" height="${opts.size}"` : '';
   const title = opts.title ? `<title>${esc(opts.title)}</title>` : '';
-  const id = 'g' + Math.random().toString(36).slice(2, 8);
+  const id = opts.gid || 'g' + Math.random().toString(36).slice(2, 8);
   return `<svg class="stick${opts.wrong ? ' is-wrong' : ''}" viewBox="${f1(vx)} ${f1(vy)} ${f1(side)} ${f1(side)}"${size} role="img" aria-label="${esc(opts.title || 'Hình minh họa tư thế')}" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${title}<defs><radialGradient id="${id}"><stop offset="0" stop-color="#e3bf85" stop-opacity=".8"/><stop offset=".6" stop-color="#ecd3a8" stop-opacity=".35"/><stop offset="1" stop-color="#f1e2c6" stop-opacity="0"/></radialGradient></defs><g${tf}>${g.join('').replaceAll('url(#glow)', `url(#${id})`)}</g></svg>`;
 }
 
@@ -163,3 +165,36 @@ function propShape0(p, sk) {
 }
 
 function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// Khung nhìn [x, y, cạnh] của một dáng (dùng để nội suy khi chuyển động)
+export const viewOf = (def) => stickSVG(def, { onlyView: true });
+
+const KEYS = ['t', 't2', 'h'];
+const LIMBS = ['a', 'b', 'l', 'r'];
+const angLerp = (x, y, k) => { let d = ((y - x + 540) % 360) - 180; return x + d * k; };
+const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+// Nội suy giữa hai dáng; k từ 0 đến 1. Hai dáng khác kiểu nhìn (nghiêng/chính diện) thì đổi ở giữa.
+export function lerpDef(A, B, k) {
+  const e = ease(k);
+  if (!!A.front !== !!B.front || !!A.top !== !!B.top || (A.rot || 0) !== (B.rot || 0)) return e < 0.5 ? { ...A, props: [] } : { ...B, props: e > 0.98 ? B.props : [] };
+  const out = { front: B.front, focus: e > 0.6 ? B.focus : A.focus, props: e > 0.98 ? B.props : [] };
+  const ta = A.t ?? 0, tb = B.t ?? 0;
+  out.t = angLerp(ta, tb, e);
+  out.t2 = angLerp(A.t2 ?? ta, B.t2 ?? tb, e);
+  out.h = angLerp(A.h ?? A.t2 ?? ta, B.h ?? B.t2 ?? tb, e);
+  for (const L of LIMBS) {
+    const x = A[L], y = B[L];
+    if (!x || !y) { out[L] = (e < 0.5 ? x : y) || y || x; continue; }
+    const n = Math.max(x.length, y.length);
+    out[L] = [];
+    for (let i = 0; i < n; i++) {
+      const xi = x[i] ?? (i === 2 ? x[1] + 90 : x[i - 1]), yi = y[i] ?? (i === 2 ? y[1] + 90 : y[i - 1]);
+      if (i === 2 && (x[2] == null || y[2] == null) && e < 0.98 && y[2] == null) continue;
+      out[L].push(angLerp(xi, yi, e));
+    }
+  }
+  if (B.gaze != null && e > 0.7) out.gaze = B.gaze;
+  return out;
+}
+export const lerpView = (v1, v2, k) => { const e = ease(k); return v1.map((x, i) => x + (v2[i] - x) * e); };

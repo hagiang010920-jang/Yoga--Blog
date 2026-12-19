@@ -1,6 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Stick from '../../components/Stick.astro';
+import BodyMap from '../../components/BodyMap.astro';
+import { figures } from '../../data/pose-figures.js';
+import { stickSVG } from '../../lib/stick.js';
 import { sequences, seqStats } from '../../data/sequences.js';
 import { poses, poseBySlug } from '../../data/poses.js';
 
@@ -9,6 +12,9 @@ const chips = [
   ['Buổi sáng', 'buổi sáng'], ['Sau đùi căng', 'sau đùi'], ['Thăng bằng', 'thăng bằng'], ['Gù lưng', 'gù lưng'],
   ['Người mới', 'người mới'], ['Mẹ bầu', 'mang thai'],
 ];
+const standSide = { t: 0, h: 0, a: [178, 180], b: [182, 180], l: [180, 180, 90], r: [181, 180, 90], focus: [] };
+const armsUp = { t: 356, h: 352, a: [358, 0], b: [2, 2], l: [180, 180, 90], r: [181, 180, 90], focus: ['nguc'] };
+const flow = [standSide, armsUp, figures['gap-nguoi-dung'], figures['lunge-thap'], figures['cho-up-mat'], figures['ran-ho-mang'], figures['cho-up-mat'], figures['em-be'], figures.meo, figures.bo, figures['chien-binh-1'], figures.ghe];
 const data = {
   seqs: sequences.map((s) => ({ id: s.id, name: s.name, keys: s.keys, prenatal: !!s.prenatal })),
   poses: poses.map((p) => ({ slug: p.slug, vi: p.vi, sa: p.sa, en: p.en, bau: p.bau })),
@@ -17,25 +23,40 @@ const data = {
 <Base title="Giáo án Yoga theo chủ đề: gõ nhu cầu, nhận bài tập" description="Gõ điều bạn cần (mở hông, đau lưng, khó ngủ, cổ vai gáy...) để nhận giáo án Yoga có hình người que, hướng dẫn từng bước, lỗi sai thường gặp và cách chỉnh. Có chế độ tập theo nhịp thở.">
   <div class="wrap ga">
     <header class="finder">
-      <p class="eyebrow">Giáo án theo chủ đề</p>
-      <h1>Hôm nay cơ thể bạn <em>cần gì?</em></h1>
-      <p class="lead">Gõ một nhu cầu, Jang gợi ý ngay một buổi tập có hình minh họa, hướng dẫn từng bước, lỗi dễ mắc và cách chỉnh.</p>
-      <form class="ask" id="ask" role="search" autocomplete="off">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Ví dụ: tôi cần một bài mở hông" aria-label="Bạn cần bài tập cho điều gì?" />
-        <button class="btn" type="submit">Gợi ý</button>
-      </form>
-      <div class="chips" id="chips">
-        {chips.map(([l, q]) => <button type="button" class="chip-btn" data-q={q}>{l}</button>)}
-      </div>
-      <div class="opts">
-        <div class="seg" role="radiogroup" aria-label="Thời gian">
-          <label><input type="radio" name="len" value="short" /><span>Bản ngắn ~10 phút</span></label>
-          <label><input type="radio" name="len" value="full" checked /><span>Đầy đủ</span></label>
+      <div class="finder-main">
+        <p class="eyebrow">Giáo án theo chủ đề</p>
+        <h1>Hôm nay cơ thể bạn <em>cần gì?</em></h1>
+        <p class="lead">Gõ một nhu cầu, Jang gợi ý ngay một buổi tập có hình minh họa, hướng dẫn từng bước, lỗi dễ mắc và cách chỉnh.</p>
+        <form class="ask" id="ask" role="search" autocomplete="off">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Ví dụ: tôi cần một bài mở hông" aria-label="Bạn cần bài tập cho điều gì?" />
+          <button class="btn" type="submit">Gợi ý</button>
+        </form>
+        <div class="chips" id="chips">
+          {chips.map(([l, q]) => <button type="button" class="chip-btn" data-q={q}>{l}</button>)}
         </div>
-        <label class="check"><input type="checkbox" id="preg" /> Tôi đang mang thai</label>
+        <div class="opts">
+          <div class="seg" role="radiogroup" aria-label="Thời gian">
+            <label><input type="radio" name="len" value="short" /><span>Bản ngắn ~10 phút</span></label>
+            <label><input type="radio" name="len" value="full" checked /><span>Đầy đủ</span></label>
+          </div>
+          <label class="check"><input type="checkbox" id="preg" /> Tôi đang mang thai</label>
+        </div>
+      </div>
+      <div class="flow-art" aria-hidden="true">
+        <svg class="flow-enso" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" /><path d="M48 30A92 92 0 1 0 128 12" /></svg>
+        <div class="flow-fig" id="flowFig" set:html={stickSVG(flow[0])}></div>
+        <p class="flow-cap">Mỗi tư thế nối tiếp theo hơi thở</p>
       </div>
     </header>
+
+    <section class="bm-section">
+      <div class="section-head">
+        <h2 class="ga-h2" style="margin:0 0 6px">Hoặc chạm vào nơi bạn đang mỏi</h2>
+        <p>Chọn một vùng trên cơ thể, Jang gợi ý giáo án phù hợp</p>
+      </div>
+      <BodyMap />
+    </section>
 
     <section id="result" class="result" aria-live="polite" hidden>
       <p class="result-msg" id="resultMsg"></p>
@@ -76,9 +97,12 @@ const data = {
     <p class="sources">Nội dung tư thế được tóm lược và Việt hóa từ thư viện tư thế của Yoga Journal; lưu ý cho mẹ bầu theo Johns Hopkins Medicine. Nguồn ghi cụ thể ở từng tư thế. Thông tin chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>
   </div>
   <script type="application/json" id="ga-data" set:html={JSON.stringify(data)} />
+  <script type="application/json" id="flow-data" set:html={JSON.stringify(flow)} />
 </Base>
 
 <script>
+  import { loop } from '../../lib/flow.js';
+  loop(document.getElementById('flowFig'), JSON.parse(document.getElementById('flow-data').textContent), { hold: 1100, ms: 1300 });
   const data = JSON.parse(document.getElementById('ga-data').textContent);
   const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const STOP = new Set(['toi', 'can', 'mot', 'bai', 'tap', 'cho', 'yoga', 'muon', 'giup', 'de', 'va', 'bi', 'hay', 'nao', 'gi', 'cac', 'nhung', 'minh', 'em', 'anh', 'chi', 'voi', 'the', 'la']);
@@ -107,7 +131,7 @@ const data = {
     if (short) a.href += '?ngan=1';
     return a;
   }
-  function run(raw) {
+  function run(raw, label) {
     const q = fold(raw);
     const preg = $('preg').checked || /\b(bau|mang thai|thai ky|co thai)\b/.test(q);
     if (!q && !preg) { $('result').hidden = true; return; }
@@ -122,7 +146,7 @@ const data = {
     if (best) {
       $('resultMsg').textContent = preg
         ? 'Giáo án dành cho mẹ bầu: không nằm ngửa, không nằm sấp, luôn có điểm tựa. Hãy hỏi bác sĩ sản khoa trước khi tập.'
-        : `Gợi ý cho “${raw.trim()}”:`;
+        : `Gợi ý cho “${(label || raw).trim()}”:`;
       const c = link(cards[best.s.id]); c.classList.add('best');
       $('resultBest').append(c);
       if (!preg) {
@@ -143,9 +167,21 @@ const data = {
     $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('ask').addEventListener('submit', (e) => { e.preventDefault(); run($('q').value); });
-  $('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; $('q').value = b.textContent; run(b.dataset.q); });
+  $('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; $('q').value = b.textContent; run(b.dataset.q, b.textContent); });
   $('preg').addEventListener('change', () => run($('q').value));
   document.querySelectorAll('input[name="len"]').forEach((i) => i.addEventListener('change', () => { if (!$('result').hidden) run($('q').value); }));
+  // Bản đồ cơ thể
+  const bm = document.getElementById('bodymap');
+  const lightSeq = (id) => bm.querySelectorAll('[data-seq]').forEach((el) => el.classList.toggle('on', el.dataset.seq === id));
+  bm.addEventListener('mouseover', (e) => { const t = e.target.closest('[data-seq]'); if (t) lightSeq(t.dataset.seq); });
+  bm.addEventListener('mouseleave', () => lightSeq(''));
+  bm.addEventListener('click', (e) => {
+    const t = e.target.closest('button[data-seq]'); if (!t) return;
+    lightSeq(t.dataset.seq);
+    const seq = data.seqs.find((s) => s.id === t.dataset.seq);
+    $('q').value = t.textContent;
+    run(seq.keys[0], t.textContent);
+  });
   const pre = new URLSearchParams(location.search).get('q');
   if (pre) { $('q').value = pre; run(pre); }
 </script>

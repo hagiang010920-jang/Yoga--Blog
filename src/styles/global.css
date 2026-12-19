@@ -305,3 +305,56 @@ article.post .breath { margin: 28px 0; padding: 30px 20px; background: var(--bg)
 .ga-band strong { font-family: var(--serif); font-weight: 500; font-size: 1.8rem; }
 .ga-band span span, .ga-band-txt > span { color: var(--muted); font-size: .95rem; }
 .ga-band .btn { margin: 0; }
+
+/* Wow: hero chuyển động + bản đồ cơ thể */
+.finder { display: grid; grid-template-columns: 1.25fr 1fr; gap: 30px; align-items: center; text-align: left; padding-top: 50px; }
+.finder .lead { margin: 0 0 24px; }
+.finder .ask { margin: 0 0 16px; max-width: none; }
+.finder .chips { margin: 0; max-width: none; }
+.finder .opts { justify-content: flex-start; }
+.flow-art { position: relative; aspect-ratio: 1; max-width: 440px; width: 100%; justify-self: center; }
+.flow-enso { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.flow-enso circle { fill: #ecebe7; stroke: none; }
+.flow-enso path { stroke: var(--wood); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 600; animation: draw 3.5s ease-out both; }
+.flow-fig { position: absolute; inset: 12%; }
+.flow-fig svg { width: 100%; height: 100%; display: block; }
+.flow-cap { position: absolute; left: 0; right: 0; bottom: -8px; text-align: center; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.05rem; margin: 0; }
+.bm-section { margin-top: 60px !important; }
+.bm-section .section-head p { color: var(--muted); }
+.bodymap { position: relative; aspect-ratio: 1; max-width: 620px; margin: 10px auto 0; }
+.bm-fig { position: absolute; inset: 0; }
+.bm-fig svg { width: 100%; height: 100%; display: block; }
+.bm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bm-lines path { fill: none; stroke: #d6c6aa; stroke-width: .25; stroke-dasharray: .8 .8; transition: stroke .3s; vector-effect: non-scaling-stroke; stroke-width: 1; }
+.bm-lines path.on { stroke: var(--wood); stroke-dasharray: none; }
+.bm-dot { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: radial-gradient(circle, var(--wood) 0 30%, rgba(184,148,106,.25) 34%, transparent 70%); animation: pulse 2.6s ease-in-out infinite; pointer-events: none; }
+.bm-dot.on { background: radial-gradient(circle, var(--wood-dark) 0 34%, rgba(184,148,106,.45) 38%, transparent 72%); transform: scale(1.6); }
+@keyframes pulse { 50% { transform: scale(1.35); opacity: .7; } }
+.bm-label { position: absolute; transform: translateY(-50%); font: inherit; font-size: .86rem; background: var(--paper); border: 1px solid var(--line); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: border-color .3s, color .3s, box-shadow .3s; }
+.bm-label.L { right: 78%; }
+.bm-label.R { left: 78%; }
+.bm-label:hover, .bm-label.on { border-color: var(--wood); color: var(--wood-dark); box-shadow: 0 8px 20px rgba(184,148,106,.18); }
+@media (max-width: 820px) {
+  .finder { grid-template-columns: 1fr; text-align: center; padding-top: 24px; }
+  .finder .lead { margin: 0 auto 20px; }
+  .finder .chips, .finder .opts { justify-content: center; }
+  .flow-art { max-width: 260px; grid-row: 1; }
+  .bodymap { max-width: 100%; }
+  .bm-label { font-size: .72rem; padding: 4px 9px; white-space: normal; max-width: 30vw; text-align: center; line-height: 1.25; }
+}
+
+/* Chế độ tập: hình thở theo nhịp */
+.pl-fig svg { transition: transform 2.4s ease-in-out; transform-origin: 50% 80%; }
+.pl-fig.inhale svg { transform: scale(1.04); }
+.pl-fig.flip svg { animation: flip .9s ease-in-out; }
+@keyframes flip { 50% { transform: scaleX(0); } }
+.pl-tools { display: flex; gap: 10px; align-items: center; }
+.pl-tool { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .82rem; color: var(--muted); cursor: pointer; }
+.pl-tool[aria-pressed="true"] { border-color: var(--wood); color: var(--wood-dark); background: #fbf7f0; }
+.pl-next { font-size: .85rem; color: var(--muted); margin-top: 14px; min-height: 1.4em; }
+.pl-next b { color: var(--text); font-weight: 400; }
+.pl-done { text-align: center; }
+.bm-fig svg { stroke-width: 1.5; }
+.flow-fig svg { stroke-width: 2; }
+.bm-lines path { stroke: #cdb894; }
+.bm-dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }

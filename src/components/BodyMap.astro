@@ -1,0 +1,34 @@
+---
+// Bản đồ cơ thể: chạm vào vùng đang mỏi để nhận giáo án
+import { stickSVG, skeleton, viewOf } from '../lib/stick.js';
+import { figures } from '../data/pose-figures.js';
+const def = { ...figures.nui, a: [160, 172], b: [200, 188], focus: [] };
+const sk = skeleton(def);
+const [vx, vy, side] = viewOf(def);
+const pct = (p) => [((p[0] - vx) / side) * 100, ((p[1] - vy) / side) * 100];
+const mid = (p, q, k = 0.5) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+// [nhãn, điểm trên cơ thể, phía nhãn, giáo án, câu tìm]
+const spots = [
+  ['Đầu óc căng, khó ngủ', [sk.head[0], sk.head[1] - 1], 'L', 'ngu-ngon'],
+  ['Cổ, gáy', mid(sk.neck, sk.head, 0.15), 'R', 'co-vai-gay'],
+  ['Vai', sk.shA, 'R', 'co-vai-gay'],
+  ['Ngực, gù lưng', mid(sk.mid, sk.neck, 0.45), 'L', 'mo-nguc'],
+  ['Lưng dưới', mid(sk.hip, sk.mid, 0.55), 'R', 'lung-duoi'],
+  ['Hông, háng', sk.hpR, 'L', 'mo-hong'],
+  ['Sau đùi, chân', mid(sk.hpL, sk.l.j, 0.7), 'R', 'sau-dui'],
+  ['Bàn chân, thăng bằng', sk.r.e, 'L', 'can-bang'],
+].map(([label, p, side, seq], i) => ({ label, p: pct(p), side, seq, y: 9 + i * 11.5 }));
+const svg = stickSVG(def, { title: 'Bản đồ cơ thể' });
+---
+<div class="bodymap" id="bodymap">
+  <div class="bm-fig" set:html={svg} />
+  <svg class="bm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {spots.map((s) => <path d={`M${s.p[0]} ${s.p[1]} L${s.side === 'L' ? 30 : 70} ${s.y} H${s.side === 'L' ? 22 : 78}`} data-seq={s.seq} />)}
+  </svg>
+  {spots.map((s) => (
+    <>
+      <span class="bm-dot" style={`left:${s.p[0]}%;top:${s.p[1]}%`} data-seq={s.seq} aria-hidden="true"></span>
+      <button type="button" class={`bm-label ${s.side}`} style={`top:${s.y}%`} data-seq={s.seq}>{s.label}</button>
+    </>
+  ))}
+</div>
