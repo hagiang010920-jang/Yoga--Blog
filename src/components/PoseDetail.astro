@@ -2,7 +2,9 @@
 // Thẻ chi tiết một tư thế: hình, các bước, lỗi sai và cách chỉnh, mẹo, lưu ý, nguồn
 import Stick from './Stick.astro';
 import { bauLabel, levelLabel, areas, HOPKINS, ACOG } from '../data/poses.js';
-const { pose, num, breaths, note, heading = 'h2', id } = Astro.props;
+import { tools, variationsOf } from '../data/props.js';
+const { pose, num, breaths, note, heading = 'h2', id, variation, openProps = false } = Astro.props;
+const others = variationsOf(pose.slug).filter((v) => !variation || v.key !== variation.key);
 const H = heading;
 const srcs = pose.srcs || [pose.src];
 ---
@@ -10,13 +12,13 @@ const srcs = pose.srcs || [pose.src];
   <div class="pose-top">
     <div class="pose-figs">
       <figure class="fig-main">
-        <Stick def={pose.figure} title={pose.vi} />
-        {pose.altFigure && <Stick def={pose.altFigure} title={pose.vi} />}
+        <Stick def={(variation && variation.fig) || pose.figure} title={variation ? variation.name : pose.vi} />
+        {variation ? variation.alt && <Stick def={variation.alt} title={variation.name} /> : pose.altFigure && <Stick def={pose.altFigure} title={pose.vi} />}
       </figure>
     </div>
     <div class="pose-head">
       {num && <span class="pose-num">{String(num).padStart(2, '0')}</span>}
-      <H class="pose-name">{pose.vi}</H>
+      <H class="pose-name">{variation ? variation.name : pose.vi}</H>
       <p class="pose-sub"><i>{pose.sa}</i> · {pose.en}</p>
       <div class="pose-tags">
         <span class="chip">{levelLabel[pose.level]}</span>
@@ -27,6 +29,14 @@ const srcs = pose.srcs || [pose.src];
       {note && <p class="pose-note">{note}</p>}
     </div>
   </div>
+
+  {variation && (
+    <section class="pose-variant">
+      <h3>Cách dùng dụng cụ <span class="tool-chips">{variation.tools.map((t) => <span class={`tool t-${t}`}>{tools[t].short}</span>)}</span></h3>
+      <ol>{variation.how.map((s) => <li>{s}</li>)}</ol>
+      <p class="pv-base">Dưới đây là hướng dẫn gốc của tư thế {pose.vi} để bạn nắm hướng cơ thể.</p>
+    </section>
+  )}
 
   <div class="pose-body">
     <div class="pose-col">
@@ -69,6 +79,21 @@ const srcs = pose.srcs || [pose.src];
     </section>
 
     </div>
+    {others.length > 0 && (
+      <details class="pose-props" open={openProps}>
+        <summary>Tập với dụng cụ <span>{others.length} cách</span> <span class="tool-chips">{[...new Set(others.flatMap((v) => v.tools))].map((t) => <span class={`tool t-${t}`}>{tools[t].short}</span>)}</span></summary>
+        <div class="pp-grid">
+          {others.map((v) => (
+            <div class="pp-card" id={`${id || pose.slug}~${v.id}`}>
+              {v.fig && <div class="pp-fig"><Stick def={v.fig} title={v.name} />{v.alt && <Stick def={v.alt} title={v.name} />}</div>}
+              <h4>{v.name}</h4>
+              <p class="tool-chips">{v.tools.map((t) => <span class={`tool t-${t}`}>{tools[t].short}</span>)}</p>
+              <ol>{v.how.map((s) => <li>{s}</li>)}</ol>
+            </div>
+          ))}
+        </div>
+      </details>
+    )}
     <p class="pose-src">Nguồn: {srcs.map((s, i) => <>{i > 0 && ', '}<a href={s} target="_blank" rel="noopener">Yoga Journal</a></>)}{pose.bau !== 'ok' && pose.bauNote && pose.bauNote.includes('Johns Hopkins') && <>, <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a></>}{pose.bauNote && pose.bauNote.includes('ACOG') && <>, <a href={ACOG} target="_blank" rel="noopener">ACOG</a></>}</p>
   </div>
 </article>

@@ -49,7 +49,14 @@ export function stickSVG(def, opts = {}) {
   const hr = LEN.head;
   const pts = [sk.hip, sk.mid, sk.neck, sk.shA, sk.shB, sk.hpL, sk.hpR];
   for (const k of ['a', 'b', 'l', 'r']) if (sk[k]) pts.push(sk[k].j, sk[k].e, ...(sk[k].f ? [sk[k].f] : []));
-  const props = (def.props || []).map((p) => propShape(p, sk));
+  // Dụng cụ chạm sàn (toGround): tính chiều cao từ điểm neo xuống mặt sàn của cơ thể và các dụng cụ khác.
+  const props0 = (def.props || []).map((p) => (p.toGround ? null : propShape(p, sk)));
+  const floorY = Math.max(...pts.map((p) => p[1]), ...props0.filter(Boolean).flatMap((p) => p.box.map((q) => q[1])));
+  const props = (def.props || []).map((p, i) => {
+    if (!p.toGround) return props0[i];
+    const at = typeof p.at === 'string' ? sk[p.at] : sk[p.at[0]][p.at[1] || 'e'];
+    return propShape({ ...p, h: Math.max(3, floorY - at[1] - (p.dy || 0)) }, sk);
+  });
   for (const p of props) pts.push(...p.box);
   const bodyMaxY = Math.max(...pts.map((p) => p[1]), sk.head[1] + hr * 0.55);
   pts.push([sk.head[0] - hr, sk.head[1] - hr], [sk.head[0] + hr, sk.head[1] + hr]);
@@ -156,6 +163,14 @@ function propShape0(p, sk) {
     const x = at[0] + dx;
     const y1 = at[1] + (p.y1 ?? -40), y2 = at[1] + (p.y2 ?? 10);
     return { svg: `<path d="M${f1(x)} ${f1(y1)}V${f1(y2)}" stroke="${gold}" stroke-width="1.6"/><path d="M${f1(x)} ${f1(y1)}h3M${f1(x)} ${f1((y1 + y2) / 2)}h3M${f1(x)} ${f1(y2)}h3" stroke="#d9cbb3" stroke-width=".8"/>`, box: [[x, y1], [x + 3, y2]] };
+  }
+  if (p.type === 'chair') {
+    // Ghế nhìn ngang: mặt ghế ngay dưới điểm neo, chân ghế xuống sàn, lưng ghế ở phía sau (flip: lưng ghế phía trước).
+    const w = p.w || 16, legH = p.h ?? 24, backH = p.bh ?? 20, dir = p.flip ? -1 : 1;
+    const x0 = at[0] + dx - dir * 6, x1 = x0 + dir * w, y = at[1] + dy + 1.6;
+    const st = `stroke="${gold}" stroke-width="1.4"`;
+    const svg = `<path d="M${f1(x0)} ${f1(y)}H${f1(x1)}" ${st}/><path d="M${f1(x0 + dir)} ${f1(y)}V${f1(y + legH)}M${f1(x1 - dir)} ${f1(y)}V${f1(y + legH)}M${f1(x0)} ${f1(y)}V${f1(y - backH)}" ${st}/>`;
+    return { svg, box: [[Math.min(x0, x1), y - backH], [Math.max(x0, x1), y + legH]] };
   }
   if (p.type === 'strap') {
     const from = sk[p.from[0]][p.from[1] || 'e'], to = sk[p.to[0]][p.to[1] || 'f'] || sk[p.to[0]].e;
