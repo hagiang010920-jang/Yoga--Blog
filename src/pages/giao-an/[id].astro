@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Stick from '../../components/Stick.astro';
 import PoseDetail from '../../components/PoseDetail.astro';
+import Player from '../../components/Player.astro';
 import { sequences, seqStats, BREATH_SEC } from '../../data/sequences.js';
 import { poseBySlug, HOPKINS } from '../../data/poses.js';
 
@@ -29,6 +30,7 @@ const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
         <div class="ga-actions">
           <button class="btn" id="start" type="button">▶ Bắt đầu tập theo nhịp thở</button>
           <button class="btn ghost" id="print" type="button">In giáo án</button>
+          <a class="btn ghost" href={`/giao-an/tu-tao#p=${seq.items.map((it) => `${it.p}:${it.b}`).join(',')}&n=${encodeURIComponent(seq.name + ' (bản của tôi)')}`}>Chỉnh theo ý mình</a>
         </div>
       </div>
       {seq.prenatal && (
@@ -76,39 +78,8 @@ const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
   </div>
 
   <script type="application/json" id="fig-data" set:html={JSON.stringify(figs)} />
-  <!-- Chế độ tập -->
-  <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Tập theo nhịp thở">
-    <div class="pl-top">
-      <span class="pl-count" id="plCount"></span>
-      <span class="pl-tools">
-        <button class="pl-tool" id="plVoice" type="button" aria-pressed="false">🔈 Giọng đọc</button>
-        <button class="pl-tool" id="plBell" type="button" aria-pressed="true">🔔 Chuông</button>
-        <button class="pl-x" id="plClose" type="button" aria-label="Đóng">✕</button>
-      </span>
-    </div>
-    <div class="pl-stage">
-      <div class="pl-fig" id="plFig"></div>
-      <div class="pl-info">
-        <p class="pl-side" id="plSide"></p>
-        <h2 id="plName"></h2>
-        <p class="pl-cue" id="plCue"></p>
-        <div class="pl-breath">
-          <div class="pl-orb" id="plOrb"></div>
-          <div><b id="plWord">Hít vào</b><span id="plLeft"></span></div>
-        </div>
-        <p class="pl-next" id="plNext2"></p>
-      </div>
-    </div>
-    <div class="pl-bar"><span id="plProg"></span></div>
-    <div class="pl-ctrl">
-      <button type="button" id="plPrev" aria-label="Tư thế trước">⟨</button>
-      <button type="button" id="plPlay" class="main" aria-label="Tạm dừng">❚❚</button>
-      <button type="button" id="plNext" aria-label="Tư thế tiếp">⟩</button>
-      <label class="pl-speed">Nhịp thở
-        <select id="plSpeed"><option value="5">5 giây</option><option value="6" selected>6 giây</option><option value="8">8 giây</option><option value="10">10 giây</option></select>
-      </label>
-    </div>
-  </div>
+  <script type="application/json" id="fig-data" set:html={JSON.stringify(figs)} />
+  <Player />
 </Base>
 
 <script>
@@ -124,145 +95,4 @@ const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
   if (new URLSearchParams(location.search).get('ngan')) { lenInputs[1].checked = true; setLen('short'); }
   document.getElementById('print').addEventListener('click', () => window.print());
 
-  // ---- Chế độ tập theo nhịp thở ----
-  import { morph } from '../../lib/flow.js';
-  import { stickSVG } from '../../lib/stick.js';
-  const FIGS = JSON.parse(document.getElementById('fig-data').textContent);
-  const $ = (id) => document.getElementById(id);
-  const player = $('player');
-  const figEl = $('plFig');
-  let steps = [], idx = 0, breath = 0, phase = 0, timer = 0, playing = true, sec = Number(root.dataset.breath) || 6, shown = null, runId = 0, startAt = 0;
-
-  // Âm thanh: chuông nhẹ (Web Audio) và giọng đọc tiếng Việt (nếu máy có)
-  let actx = null, bell = true, voice = false, viVoice = null;
-  const pickVoice = () => { viVoice = (speechSynthesis.getVoices() || []).find((v) => /^vi/i.test(v.lang)) || null; };
-  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-  function ding(soft) {
-    if (!bell) return;
-    try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const t = actx.currentTime;
-      [528, 792].forEach((f, i) => {
-        const o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sine'; o.frequency.value = soft ? f * 0.75 : f;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.04 : 0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 2.5);
-      });
-    } catch (e) {}
-  }
-  function say(text) {
-    if (!voice || !('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'vi-VN'; if (viVoice) u.voice = viVoice; u.rate = 0.92;
-    speechSynthesis.speak(u);
-  }
-  $('plBell').addEventListener('click', (e) => { bell = !bell; e.currentTarget.setAttribute('aria-pressed', bell); });
-  $('plVoice').addEventListener('click', (e) => {
-    voice = !voice; e.currentTarget.setAttribute('aria-pressed', voice);
-    if (voice && !viVoice) { $('plNext2').textContent = 'Máy của bạn chưa có giọng đọc tiếng Việt, trình duyệt sẽ dùng giọng mặc định.'; }
-    if (voice && steps[idx]) say(steps[idx].name);
-  });
-
-  function build() {
-    steps = [];
-    document.querySelectorAll('.sheet-item').forEach((li) => {
-      if (li.hidden) return;
-      const base = { slug: li.dataset.slug, name: li.dataset.name, cue: li.dataset.cue, b: Number(li.dataset.b) };
-      if (li.dataset.sides === '1') { steps.push({ ...base, side: 'Bên phải', mirror: false }); steps.push({ ...base, side: 'Bên trái', mirror: true }); }
-      else steps.push({ ...base, side: '', mirror: false });
-    });
-  }
-  async function drawFig(s) {
-    const def = FIGS[s.slug];
-    if (shown && shown.slug === s.slug && shown.mirror !== s.mirror) {
-      figEl.classList.remove('flip'); void figEl.offsetWidth; figEl.classList.add('flip');
-      setTimeout(() => { figEl.innerHTML = stickSVG(def, { mirror: s.mirror }); }, 450);
-    } else {
-      await morph(figEl, shown ? FIGS[shown.slug] : null, def, { ms: 1200, mirror: s.mirror });
-    }
-    shown = { slug: s.slug, mirror: s.mirror };
-  }
-  function show() {
-    const s = steps[idx], my = ++runId;
-    drawFig(s);
-    $('plName').textContent = s.name;
-    $('plSide').textContent = s.side;
-    $('plCue').textContent = s.cue;
-    $('plCount').textContent = `Tư thế ${idx + 1}/${steps.length}`;
-    $('plProg').style.width = `${(idx / steps.length) * 100}%`;
-    const nx = steps[idx + 1];
-    $('plNext2').innerHTML = nx ? `Tiếp theo: <b>${nx.name}${nx.side ? ' · ' + nx.side.toLowerCase() : ''}</b>` : 'Tư thế cuối cùng';
-    ding(false);
-    say(`${s.name}${s.side ? ', ' + s.side.toLowerCase() : ''}. ${s.cue}`);
-    breath = 0; phase = 0;
-    // cho 2 giây để vào tư thế rồi mới đếm nhịp thở
-    clearTimeout(timer);
-    $('plWord').textContent = 'Vào tư thế'; $('plLeft').textContent = '';
-    timer = setTimeout(() => { if (my === runId && playing) tick(true); }, 2200);
-  }
-  function finish() {
-    const mins = Math.max(1, Math.round((Date.now() - startAt) / 60000));
-    const key = 'yoga-ngay-tap', today = new Date().toISOString().slice(0, 10);
-    let days = []; try { days = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-    if (!days.includes(today)) days.push(today);
-    days = days.slice(-60); try { localStorage.setItem(key, JSON.stringify(days)); } catch (e) {}
-    const wk = days.filter((d) => (Date.now() - new Date(d)) / 864e5 < 7).length;
-    $('plWord').textContent = 'Hoàn thành 🌿';
-    $('plLeft').textContent = '';
-    $('plSide').textContent = 'Cảm ơn bạn đã dành thời gian cho chính mình';
-    $('plCue').textContent = `Bạn vừa tập khoảng ${mins} phút với ${steps.length} lượt tư thế. Tuần này bạn đã trải thảm ${wk} ngày.`;
-    $('plNext2').textContent = '';
-    $('plProg').style.width = '100%';
-    $('plOrb').className = 'pl-orb'; figEl.classList.remove('inhale');
-    ding(true); say('Hoàn thành. Cảm ơn bạn đã dành thời gian cho chính mình.');
-  }
-  function tick(fresh) {
-    clearTimeout(timer);
-    const s = steps[idx];
-    if (!s) return;
-    if (!fresh) {
-      if (phase === 0) phase = 1; else { phase = 0; breath++; }
-      if (breath >= s.b) {
-        if (idx < steps.length - 1) { idx++; return show(); }
-        return finish();
-      }
-    }
-    const inhale = phase === 0;
-    const dur = (inhale ? 0.4 : 0.6) * sec * 1000;
-    $('plWord').textContent = inhale ? 'Hít vào' : 'Thở ra';
-    $('plLeft').textContent = ` · còn ${s.b - breath} nhịp`;
-    const orb = $('plOrb');
-    orb.style.transitionDuration = `${dur}ms`;
-    orb.className = 'pl-orb ' + (inhale ? 'in' : 'out');
-    figEl.querySelector('svg') && (figEl.querySelector('svg').style.transitionDuration = `${dur}ms`);
-    figEl.classList.toggle('inhale', inhale);
-    if (playing) timer = setTimeout(() => tick(false), dur);
-  }
-  function open() {
-    build(); if (!steps.length) return;
-    idx = 0; playing = true; shown = null; startAt = Date.now(); $('plPlay').textContent = '❚❚';
-    player.hidden = false; document.body.style.overflow = 'hidden';
-    show();
-    try { navigator.wakeLock && navigator.wakeLock.request('screen'); } catch (e) {}
-  }
-  function close() { clearTimeout(timer); runId++; player.hidden = true; document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
-  $('start').addEventListener('click', open);
-  $('plClose').addEventListener('click', close);
-  $('plNext').addEventListener('click', () => { if (idx < steps.length - 1) { idx++; show(); } });
-  $('plPrev').addEventListener('click', () => { if (idx > 0) { idx--; show(); } });
-  $('plPlay').addEventListener('click', () => {
-    playing = !playing;
-    $('plPlay').textContent = playing ? '❚❚' : '▶';
-    $('plPlay').setAttribute('aria-label', playing ? 'Tạm dừng' : 'Tiếp tục');
-    if (playing) tick(true); else clearTimeout(timer);
-  });
-  $('plSpeed').addEventListener('change', (e) => { sec = Number(e.target.value); });
-  document.addEventListener('keydown', (e) => {
-    if (player.hidden) return;
-    if (e.key === 'Escape') close();
-    if (e.key === 'ArrowRight') $('plNext').click();
-    if (e.key === 'ArrowLeft') $('plPrev').click();
-    if (e.key === ' ') { e.preventDefault(); $('plPlay').click(); }
-  });
 </script>

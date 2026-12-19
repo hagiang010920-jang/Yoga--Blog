@@ -1,0 +1,229 @@
+---
+// Chế độ tập theo nhịp thở + Gương AI. Đọc các .sheet-item trên trang và dữ liệu dáng ở #fig-data.
+---
+<!-- Chế độ tập -->
+  <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Tập theo nhịp thở">
+    <div class="pl-top">
+      <span class="pl-count" id="plCount"></span>
+      <span class="pl-tools">
+        <button class="pl-tool" id="plCam" type="button" aria-pressed="false">📷 Gương AI</button>
+        <button class="pl-tool" id="plVoice" type="button" aria-pressed="false">🔈 Giọng đọc</button>
+        <button class="pl-tool" id="plBell" type="button" aria-pressed="true">🔔 Chuông</button>
+        <button class="pl-x" id="plClose" type="button" aria-label="Đóng">✕</button>
+      </span>
+    </div>
+    <div class="pl-stage">
+      <div class="pl-visual">
+        <div class="pl-fig" id="plFig"></div>
+        <div class="pl-cam" id="plCamBox" hidden>
+          <video id="plVideo" playsinline muted></video>
+          <canvas id="plCanvas"></canvas>
+          <div class="pl-ghost" id="plGhost" aria-hidden="true"></div>
+          <div class="pl-score" id="plScore"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" /><circle id="plRing" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" /></svg><b id="plScoreNum">–</b><small>khớp</small></div>
+          <p class="pl-camstatus" id="plCamStatus"></p>
+        </div>
+      </div>
+      <div class="pl-info">
+        <p class="pl-side" id="plSide"></p>
+        <h2 id="plName"></h2>
+        <p class="pl-cue" id="plCue"></p>
+        <div class="pl-breath">
+          <div class="pl-orb" id="plOrb"></div>
+          <div><b id="plWord">Hít vào</b><span id="plLeft"></span></div>
+        </div>
+        <ul class="pl-tips" id="plTips" hidden></ul>
+        <p class="pl-next" id="plNext2"></p>
+      </div>
+    </div>
+    <div class="pl-bar"><span id="plProg"></span></div>
+    <div class="pl-ctrl">
+      <button type="button" id="plPrev" aria-label="Tư thế trước">⟨</button>
+      <button type="button" id="plPlay" class="main" aria-label="Tạm dừng">❚❚</button>
+      <button type="button" id="plNext" aria-label="Tư thế tiếp">⟩</button>
+      <label class="pl-speed">Nhịp thở
+        <select id="plSpeed"><option value="5">5 giây</option><option value="6" selected>6 giây</option><option value="8">8 giây</option><option value="10">10 giây</option></select>
+      </label>
+    </div>
+  </div>
+
+<script>
+  const root = document.body;
+  // ---- Chế độ tập theo nhịp thở ----
+  import { morph } from '../lib/flow.js';
+  import { stickSVG } from '../lib/stick.js';
+  import { startMirror } from '../lib/mirror.js';
+  const FIGS = JSON.parse(document.getElementById('fig-data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const player = $('player');
+  const figEl = $('plFig');
+  let steps = [], idx = 0, breath = 0, phase = 0, timer = 0, playing = true, sec = 6, shown = null, runId = 0, startAt = 0;
+
+  // Âm thanh: chuông nhẹ (Web Audio) và giọng đọc tiếng Việt (nếu máy có)
+  let actx = null, bell = true, voice = false, viVoice = null;
+  const pickVoice = () => { viVoice = (speechSynthesis.getVoices() || []).find((v) => /^vi/i.test(v.lang)) || null; };
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function ding(soft) {
+    if (!bell) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime;
+      [528, 792].forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.value = soft ? f * 0.75 : f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.04 : 0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 2.5);
+      });
+    } catch (e) {}
+  }
+  function say(text) {
+    if (!voice || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'vi-VN'; if (viVoice) u.voice = viVoice; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  }
+  $('plBell').addEventListener('click', (e) => { bell = !bell; e.currentTarget.setAttribute('aria-pressed', bell); });
+  $('plVoice').addEventListener('click', (e) => {
+    voice = !voice; e.currentTarget.setAttribute('aria-pressed', voice);
+    if (voice && !viVoice) { $('plNext2').textContent = 'Máy của bạn chưa có giọng đọc tiếng Việt, trình duyệt sẽ dùng giọng mặc định.'; }
+    if (voice && steps[idx]) say(steps[idx].name);
+  });
+
+  function build() {
+    steps = [];
+    document.querySelectorAll('.sheet-item').forEach((li) => {
+      if (li.hidden) return;
+      const base = { slug: li.dataset.slug, name: li.dataset.name, cue: li.dataset.cue, b: Number(li.dataset.b) };
+      if (li.dataset.sides === '1') { steps.push({ ...base, side: 'Bên phải', mirror: false }); steps.push({ ...base, side: 'Bên trái', mirror: true }); }
+      else steps.push({ ...base, side: '', mirror: false });
+    });
+  }
+  async function drawFig(s) {
+    const def = FIGS[s.slug];
+    if (shown && shown.slug === s.slug && shown.mirror !== s.mirror) {
+      figEl.classList.remove('flip'); void figEl.offsetWidth; figEl.classList.add('flip');
+      setTimeout(() => { figEl.innerHTML = stickSVG(def, { mirror: s.mirror }); }, 450);
+    } else {
+      await morph(figEl, shown ? FIGS[shown.slug] : null, def, { ms: 1200, mirror: s.mirror });
+    }
+    shown = { slug: s.slug, mirror: s.mirror };
+    $('plGhost').innerHTML = stickSVG(def, { mirror: s.mirror });
+  }
+  function show() {
+    const s = steps[idx], my = ++runId;
+    drawFig(s);
+    $('plName').textContent = s.name;
+    $('plSide').textContent = s.side;
+    $('plCue').textContent = s.cue;
+    $('plCount').textContent = `Tư thế ${idx + 1}/${steps.length}`;
+    $('plProg').style.width = `${(idx / steps.length) * 100}%`;
+    const nx = steps[idx + 1];
+    $('plNext2').innerHTML = nx ? `Tiếp theo: <b>${nx.name}${nx.side ? ' · ' + nx.side.toLowerCase() : ''}</b>` : 'Tư thế cuối cùng';
+    ding(false);
+    say(`${s.name}${s.side ? ', ' + s.side.toLowerCase() : ''}. ${s.cue}`);
+    breath = 0; phase = 0;
+    // cho 2 giây để vào tư thế rồi mới đếm nhịp thở
+    clearTimeout(timer);
+    $('plWord').textContent = 'Vào tư thế'; $('plLeft').textContent = '';
+    timer = setTimeout(() => { if (my === runId && playing) tick(true); }, 2200);
+  }
+  function finish() {
+    const mins = Math.max(1, Math.round((Date.now() - startAt) / 60000));
+    const key = 'yoga-ngay-tap', today = new Date().toISOString().slice(0, 10);
+    let days = []; try { days = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    if (!days.includes(today)) days.push(today);
+    days = days.slice(-60); try { localStorage.setItem(key, JSON.stringify(days)); } catch (e) {}
+    const wk = days.filter((d) => (Date.now() - new Date(d)) / 864e5 < 7).length;
+    $('plWord').textContent = 'Hoàn thành 🌿';
+    $('plLeft').textContent = '';
+    $('plSide').textContent = 'Cảm ơn bạn đã dành thời gian cho chính mình';
+    $('plCue').textContent = `Bạn vừa tập khoảng ${mins} phút với ${steps.length} lượt tư thế. Tuần này bạn đã trải thảm ${wk} ngày.`;
+    $('plNext2').textContent = '';
+    $('plProg').style.width = '100%';
+    $('plOrb').className = 'pl-orb'; figEl.classList.remove('inhale');
+    ding(true); say('Hoàn thành. Cảm ơn bạn đã dành thời gian cho chính mình.');
+  }
+  function tick(fresh) {
+    clearTimeout(timer);
+    const s = steps[idx];
+    if (!s) return;
+    if (!fresh) {
+      if (phase === 0) phase = 1; else { phase = 0; breath++; }
+      if (breath >= s.b) {
+        if (idx < steps.length - 1) { idx++; return show(); }
+        return finish();
+      }
+    }
+    const inhale = phase === 0;
+    const dur = (inhale ? 0.4 : 0.6) * sec * 1000;
+    $('plWord').textContent = inhale ? 'Hít vào' : 'Thở ra';
+    $('plLeft').textContent = ` · còn ${s.b - breath} nhịp`;
+    const orb = $('plOrb');
+    orb.style.transitionDuration = `${dur}ms`;
+    orb.className = 'pl-orb ' + (inhale ? 'in' : 'out');
+    figEl.querySelector('svg') && (figEl.querySelector('svg').style.transitionDuration = `${dur}ms`);
+    figEl.classList.toggle('inhale', inhale);
+    if (playing) timer = setTimeout(() => tick(false), dur);
+  }
+  function open() {
+    build(); if (!steps.length) return;
+    idx = 0; playing = true; shown = null; startAt = Date.now(); $('plPlay').textContent = '❚❚';
+    player.hidden = false; document.body.style.overflow = 'hidden';
+    show();
+    try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
+  }
+  function close() { camOff(); clearTimeout(timer); runId++; player.hidden = true; document.body.style.overflow = ''; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  document.querySelectorAll('[data-start], #start').forEach((b) => b.addEventListener('click', open));
+  $('plClose').addEventListener('click', close);
+  $('plNext').addEventListener('click', () => { if (idx < steps.length - 1) { idx++; show(); } });
+  $('plPrev').addEventListener('click', () => { if (idx > 0) { idx--; show(); } });
+  $('plPlay').addEventListener('click', () => {
+    playing = !playing;
+    $('plPlay').textContent = playing ? '❚❚' : '▶';
+    $('plPlay').setAttribute('aria-label', playing ? 'Tạm dừng' : 'Tiếp tục');
+    if (playing) tick(true); else clearTimeout(timer);
+  });
+  $('plSpeed').addEventListener('change', (e) => { sec = Number(e.target.value); });
+  document.addEventListener('keydown', (e) => {
+    if (player.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') $('plNext').click();
+    if (e.key === 'ArrowLeft') $('plPrev').click();
+    if (e.key === ' ') { e.preventDefault(); $('plPlay').click(); }
+  });
+
+  // ---- Gương AI ----
+  let camStop = null, lastSpoken = '', lastSpeakAt = 0;
+  const camBox = $('plCamBox');
+  function camOff() {
+    if (camStop) { camStop(); camStop = null; }
+    camBox.hidden = true; figEl.hidden = false; $('plTips').hidden = true;
+    $('plCam').setAttribute('aria-pressed', 'false');
+  }
+  $('plCam').addEventListener('click', async () => {
+    if (camStop || !camBox.hidden) return camOff();
+    if (!navigator.mediaDevices?.getUserMedia) { $('plNext2').textContent = 'Trình duyệt này chưa hỗ trợ camera.'; return; }
+    camBox.hidden = false; figEl.hidden = true; $('plTips').hidden = false;
+    $('plCam').setAttribute('aria-pressed', 'true');
+    $('plTips').innerHTML = '<li>Đặt điện thoại hoặc máy tính cách 2 đến 3 mét, để thấy được toàn thân.</li>';
+    try {
+      camStop = await startMirror({
+        video: $('plVideo'), canvas: $('plCanvas'),
+        getTarget: () => FIGS[steps[idx].slug],
+        onStatus: (t) => ($('plCamStatus').textContent = t),
+        onUpdate: ({ score, tips, seen }) => {
+          $('plScoreNum').textContent = seen ? score : '–';
+          $('plRing').setAttribute('stroke-dasharray', `${seen ? score : 0} 100`);
+          $('plScore').classList.toggle('good', seen && score >= 80);
+          const html = !seen ? '<li>Chưa thấy bạn. Lùi ra xa một chút để thấy toàn thân nhé.</li>'
+            : tips.length ? tips.map((t) => `<li>${t}</li>`).join('') : '<li class="ok">Rất tốt, giữ nguyên và thở đều.</li>';
+          if ($('plTips').innerHTML !== html) $('plTips').innerHTML = html;
+          const say1 = seen && tips[0];
+          if (voice && say1 && say1 !== lastSpoken && Date.now() - lastSpeakAt > 6000) { lastSpoken = say1; lastSpeakAt = Date.now(); say(say1); }
+        },
+      });
+    } catch (e) {
+      $('plCamStatus').textContent = e && e.name === 'NotAllowedError' ? 'Bạn chưa cho phép dùng camera. Hãy bấm cho phép trên trình duyệt rồi thử lại.' : 'Chưa mở được Gương AI trên thiết bị này.';
+    }
+  });
+</script>

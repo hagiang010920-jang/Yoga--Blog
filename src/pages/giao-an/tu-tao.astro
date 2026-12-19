@@ -1,0 +1,143 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import Player from '../../components/Player.astro';
+import { poses, areas } from '../../data/poses.js';
+import { sequences, BREATH_SEC } from '../../data/sequences.js';
+const figs = Object.fromEntries(poses.map((p) => [p.slug, p.figure]));
+const lib = poses.map((p) => ({ slug: p.slug, vi: p.vi, sa: p.sa, sides: !!p.sides, bau: p.bau, cue: p.steps[p.steps.length > 3 ? 2 : 0] }));
+const templates = sequences.map((s) => ({ id: s.id, name: s.name, items: s.items.map((it) => [it.p, it.b]) }));
+---
+<Base title="Tự soạn giáo án Yoga: kéo, thả, tập ngay" description="Công cụ miễn phí cho người tập và giáo viên Yoga: chọn tư thế có hình người que, đặt số nhịp thở, sắp xếp thứ tự, lưu lại, chia sẻ bằng link, in ra giấy và tập ngay theo nhịp thở.">
+  <div class="wrap ga builder">
+    <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> Tự soạn giáo án</nav>
+    <header class="ga-head">
+      <p class="eyebrow">Dành cho người tập và giáo viên</p>
+      <h1>Tự soạn <em>giáo án</em> của bạn</h1>
+      <p class="lead">Bấm vào tư thế để thêm vào buổi tập. Chỉnh số nhịp thở, đổi thứ tự, rồi tập ngay, in ra hoặc gửi link cho học viên. Giáo án tự lưu trên máy của bạn.</p>
+    </header>
+
+    <div class="bd-grid">
+      <section class="bd-lib" aria-label="Thư viện tư thế">
+        <div class="bd-tools">
+          <label class="bd-tpl">Bắt đầu từ giáo án mẫu
+            <select id="tpl"><option value="">Chọn…</option>{templates.map((t) => <option value={t.id}>{t.name}</option>)}</select>
+          </label>
+          <label class="check"><input type="checkbox" id="bauOnly" /> Chỉ tư thế mẹ bầu có thể tập</label>
+        </div>
+        <div class="lib-filter" id="bdFilter">
+          <button type="button" class="chip-btn on" data-a="">Tất cả</button>
+          {Object.entries(areas).map(([k, v]) => <button type="button" class="chip-btn" data-a={k}>{v}</button>)}
+        </div>
+        <div class="bd-cards">
+          {poses.map((p) => (
+            <button type="button" class="bd-card" data-add={p.slug} data-areas={p.areas.join(' ')} data-bau={p.bau}>
+              <span class="lib-fig"><Stick def={p.figure} title={p.vi} /></span>
+              <strong>{p.vi}</strong>
+              <small>{p.sa}</small>
+              <span class="bd-plus" aria-hidden="true">+</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <aside class="bd-plan" aria-label="Giáo án của bạn">
+        <input id="planName" class="bd-name" value="Giáo án của tôi" aria-label="Tên giáo án" maxlength="60" />
+        <p class="bd-sum" id="sum">Chưa có tư thế nào. Bấm vào tư thế bên trái để thêm.</p>
+        <ol class="bd-list sheet-grid" id="list"></ol>
+        <p class="note warn" id="bauWarn" hidden></p>
+        <div class="bd-actions">
+          <button class="btn" type="button" data-start id="go" disabled>▶ Tập ngay</button>
+          <button class="btn ghost" type="button" id="share" disabled>Sao chép link</button>
+          <button class="btn ghost" type="button" id="printB" disabled>In</button>
+          <button class="btn ghost" type="button" id="clear" disabled>Xóa hết</button>
+        </div>
+        <p class="bd-msg" id="msg" aria-live="polite"></p>
+      </aside>
+    </div>
+    <p class="sources">Hướng dẫn từng tư thế: xem trong <a href="/tu-the">thư viện tư thế</a> (nguồn Yoga Journal; lưu ý mẹ bầu theo Johns Hopkins Medicine). 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
+  </div>
+  <script type="application/json" id="fig-data" set:html={JSON.stringify(figs)} />
+  <script type="application/json" id="bd-data" set:html={JSON.stringify({ lib, templates })} />
+  <Player />
+</Base>
+
+<script>
+  import { stickSVG } from '../../lib/stick.js';
+  const FIGS = JSON.parse(document.getElementById('fig-data').textContent);
+  const { lib, templates } = JSON.parse(document.getElementById('bd-data').textContent);
+  const P = Object.fromEntries(lib.map((p) => [p.slug, p]));
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'yoga-giao-an-tu-tao';
+  let plan = [], name = 'Giáo án của tôi';
+
+  // Đọc từ link chia sẻ hoặc bộ nhớ máy
+  function load() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('p')) {
+      plan = h.get('p').split(',').map((x) => x.split(':')).filter(([s]) => P[s]).map(([s, b]) => ({ s, b: Math.min(60, Math.max(1, Number(b) || 5)) }));
+      name = h.get('n') || name;
+      return;
+    }
+    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { plan = d.plan.filter((x) => P[x.s]); name = d.name || name; } } catch (e) {}
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ plan, name })); } catch (e) {} };
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function render() {
+    const list = $('list');
+    list.innerHTML = plan.map((it, i) => {
+      const p = P[it.s];
+      return `<li class="sheet-item bd-item" data-slug="${p.slug}" data-b="${it.b}" data-sides="${p.sides ? 1 : 0}" data-name="${esc(p.vi)}" data-cue="${esc(p.cue)}">
+        <span class="bd-n">${i + 1}</span>
+        <span class="bd-fig">${stickSVG(FIGS[p.slug])}</span>
+        <span class="bd-info"><a href="/tu-the/${p.slug}" target="_blank">${esc(p.vi)}</a>
+          <span class="bd-step"><button type="button" data-act="minus" data-i="${i}" aria-label="Bớt nhịp">−</button><b>${it.b}</b> nhịp${p.sides ? ' × 2 bên' : ''}<button type="button" data-act="plus" data-i="${i}" aria-label="Thêm nhịp">+</button></span></span>
+        <span class="bd-move"><button type="button" data-act="up" data-i="${i}" aria-label="Lên">↑</button><button type="button" data-act="down" data-i="${i}" aria-label="Xuống">↓</button><button type="button" data-act="del" data-i="${i}" aria-label="Bỏ">✕</button></span>
+      </li>`;
+    }).join('');
+    const sec = plan.reduce((s, it) => s + it.b * 6 * (P[it.s].sides ? 2 : 1) + 10, 0);
+    $('sum').textContent = plan.length ? `${plan.length} tư thế · khoảng ${Math.max(1, Math.round(sec / 60))} phút` : 'Chưa có tư thế nào. Bấm vào tư thế bên trái để thêm.';
+    ['go', 'share', 'printB', 'clear'].forEach((id) => ($(id).disabled = !plan.length));
+    const bad = plan.filter((it) => P[it.s].bau === 'tranh').map((it) => P[it.s].vi);
+    $('bauWarn').hidden = !($('bauOnly').checked && bad.length);
+    $('bauWarn').textContent = bad.length ? `Lưu ý cho mẹ bầu: ${[...new Set(bad)].join(', ')} không phù hợp khi mang thai.` : '';
+    $('planName').value = name;
+    save();
+  }
+  function add(s) {
+    plan.push({ s, b: P[s].slug === 'xac-chet' ? 20 : 5 });
+    render();
+    const last = $('list').lastElementChild; last && last.classList.add('pop');
+    $('msg').textContent = `Đã thêm ${P[s].vi}`;
+  }
+  document.querySelector('.bd-cards').addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); });
+  $('list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const i = Number(b.dataset.i), act = b.dataset.act;
+    if (act === 'plus') plan[i].b = Math.min(60, plan[i].b + 1);
+    if (act === 'minus') plan[i].b = Math.max(1, plan[i].b - 1);
+    if (act === 'up' && i > 0) [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]];
+    if (act === 'down' && i < plan.length - 1) [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]];
+    if (act === 'del') plan.splice(i, 1);
+    render();
+  });
+  $('planName').addEventListener('input', (e) => { name = e.target.value || 'Giáo án của tôi'; save(); });
+  $('tpl').addEventListener('change', (e) => {
+    const t = templates.find((x) => x.id === e.target.value); if (!t) return;
+    plan = t.items.map(([s, b]) => ({ s, b })); name = t.name + ' (bản của tôi)'; render();
+    $('msg').textContent = 'Đã nạp giáo án mẫu. Bạn có thể thêm, bớt, đổi thứ tự tùy ý.';
+  });
+  $('clear').addEventListener('click', () => { plan = []; render(); $('msg').textContent = 'Đã xóa giáo án.'; });
+  $('printB').addEventListener('click', () => window.print());
+  $('share').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}#p=${plan.map((it) => `${it.s}:${it.b}`).join(',')}&n=${encodeURIComponent(name)}`;
+    try { await navigator.clipboard.writeText(url); $('msg').textContent = 'Đã sao chép link. Gửi cho học viên để họ mở đúng giáo án này.'; }
+    catch (e) { prompt('Sao chép link này:', url); }
+  });
+  let area = '';
+  const filt = () => document.querySelectorAll('.bd-card').forEach((c) => { c.hidden = (area && !c.dataset.areas.split(' ').includes(area)) || ($('bauOnly').checked && c.dataset.bau === 'tranh'); });
+  $('bdFilter').addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; area = b.dataset.a; document.querySelectorAll('#bdFilter [data-a]').forEach((x) => x.classList.toggle('on', x === b)); filt(); });
+  $('bauOnly').addEventListener('change', () => { filt(); render(); });
+  load(); render();
+</script>
