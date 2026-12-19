@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import { poses, areas, bauLabel, levelLabel } from '../../data/poses.js';
+---
+<Base title="Thư viện tư thế Yoga có hình minh họa" description={`${poses.length} tư thế Yoga nền tảng cho người mới: hình người que, cách vào thế từng bước, lỗi sai thường gặp, cách chỉnh và lưu ý cho mẹ bầu.`}>
+  <div class="wrap ga">
+    <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> Thư viện tư thế</nav>
+    <header class="ga-head">
+      <p class="eyebrow">Thư viện tư thế</p>
+      <h1>{poses.length} tư thế <em>nền tảng</em></h1>
+      <p class="lead">Chọn vùng cơ thể để lọc. Bấm vào tư thế để xem cách vào thế, lỗi dễ mắc và cách chỉnh.</p>
+    </header>
+    <div class="lib-filter" id="filter">
+      <button type="button" class="chip-btn on" data-a="">Tất cả</button>
+      {Object.entries(areas).map(([k, v]) => <button type="button" class="chip-btn" data-a={k}>{v}</button>)}
+      <label class="check"><input type="checkbox" id="bau" /> Chỉ hiện tư thế mẹ bầu có thể tập</label>
+    </div>
+    <div class="lib-grid">
+      {poses.map((p) => (
+        <a class="lib-card" href={`/tu-the/${p.slug}`} data-areas={p.areas.join(' ')} data-bau={p.bau}>
+          <span class="lib-fig"><Stick def={p.figure} title={p.vi} /></span>
+          <strong>{p.vi}</strong>
+          <small><i>{p.sa}</i></small>
+          <span class="lib-tags"><span class="chip">{levelLabel[p.level]}</span>{p.bau === 'tranh' && <span class="chip bau-tranh">Bầu: không nên</span>}</span>
+        </a>
+      ))}
+    </div>
+    <p class="sources">Nguồn: thư viện tư thế Yoga Journal (ghi ở từng tư thế). Lưu ý mẹ bầu theo Johns Hopkins Medicine.</p>
+  </div>
+</Base>
+<script>
+  let area = '';
+  const bau = document.getElementById('bau');
+  const apply = () => document.querySelectorAll('.lib-card').forEach((c) => {
+    c.hidden = (area && !c.dataset.areas.split(' ').includes(area)) || (bau.checked && c.dataset.bau === 'tranh');
+  });
+  document.getElementById('filter').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    area = b.dataset.a;
+    document.querySelectorAll('#filter [data-a]').forEach((x) => x.classList.toggle('on', x === b));
+    apply();
+  });
+  bau.addEventListener('change', apply);
+</script>

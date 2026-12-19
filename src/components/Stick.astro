@@ -1,0 +1,7 @@
+---
+// Hình người que nét mảnh. def: dáng; mirror: lật (bên trái); wrong: dáng sai (xám)
+import { stickSVG } from '../lib/stick.js';
+const { def, mirror = false, wrong = false, title = '', size } = Astro.props;
+const svg = def ? stickSVG(def, { mirror, wrong, title, size }) : '';
+---
+<Fragment set:html={svg} />
