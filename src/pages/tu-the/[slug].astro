@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PoseDetail from '../../components/PoseDetail.astro';
+import { poses } from '../../data/poses.js';
+import { sequences } from '../../data/sequences.js';
+
+export function getStaticPaths() {
+  return poses.map((p) => ({ params: { slug: p.slug }, props: { pose: p } }));
+}
+const { pose } = Astro.props;
+const inSeq = sequences.filter((s) => s.items.some((it) => it.p === pose.slug));
+---
+<Base title={`${pose.vi} (${pose.sa}): cách tập đúng, lỗi sai và cách chỉnh`} description={`Hướng dẫn ${pose.vi} (${pose.sa}) cho người mới: cách vào thế từng bước, lỗi dễ mắc và cách chỉnh, mẹo dùng dụng cụ, lưu ý an toàn.`}>
+  <div class="wrap ga">
+    <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> <a href="/tu-the">Thư viện tư thế</a> <span>/</span> {pose.vi}</nav>
+    <PoseDetail pose={pose} heading="h1" />
+    {inSeq.length > 0 && (
+      <section class="ga-more">
+        <h2 class="ga-h2">Có trong các giáo án</h2>
+        <div class="chips">{inSeq.map((s) => <a class="chip-btn" href={`/giao-an/${s.id}`}>{s.name}</a>)}</div>
+      </section>
+    )}
+  </div>
+</Base>

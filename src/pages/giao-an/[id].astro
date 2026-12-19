@@ -1,0 +1,196 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import PoseDetail from '../../components/PoseDetail.astro';
+import { sequences, seqStats, BREATH_SEC } from '../../data/sequences.js';
+import { poseBySlug, HOPKINS } from '../../data/poses.js';
+
+export function getStaticPaths() {
+  return sequences.map((s) => ({ params: { id: s.id }, props: { seq: s } }));
+}
+const { seq } = Astro.props;
+const full = seqStats(seq), short = seqStats(seq, true);
+const items = seq.items.map((it, i) => ({ ...it, pose: poseBySlug[it.p], i }));
+const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
+---
+<Base title={`Giáo án Yoga: ${seq.name}`} description={`${seq.lead} Giáo án ${full.count} tư thế, khoảng ${full.minutes} phút, có hình minh họa, lỗi sai thường gặp và cách chỉnh.`}>
+  <div class="wrap ga" data-breath={BREATH_SEC}>
+    <nav class="crumb"><a href="/giao-an">Giáo án</a> <span>/</span> {seq.name}</nav>
+    <header class="ga-head">
+      <p class="eyebrow">Giáo án theo chủ đề</p>
+      <h1>{seq.name}</h1>
+      <p class="lead">{seq.lead}</p>
+      <div class="ga-meta">
+        <div class="seg" role="radiogroup" aria-label="Độ dài buổi tập">
+          <label><input type="radio" name="len" value="full" checked /><span>Đầy đủ · {full.count} tư thế · ~{full.minutes} phút</span></label>
+          <label><input type="radio" name="len" value="short" /><span>Bản ngắn · {short.count} tư thế · ~{short.minutes} phút</span></label>
+        </div>
+        <div class="ga-actions">
+          <button class="btn" id="start" type="button">▶ Bắt đầu tập theo nhịp thở</button>
+          <button class="btn ghost" id="print" type="button">In giáo án</button>
+        </div>
+      </div>
+      {seq.prenatal && (
+        <p class="note warn"><strong>Dành cho mẹ bầu:</strong> chỉ tập khi bác sĩ sản khoa đồng ý. Không tập nằm ngửa sau 3 tháng đầu, tránh nóng bức và các động tác dễ ngã. Dừng ngay và gọi bác sĩ nếu ra máu, rỉ ối, chóng mặt, khó thở hoặc thai máy ít đi (theo <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a>).</p>
+      )}
+      {seq.therapy && (
+        <p class="note warn"><strong>Lưu ý:</strong> giáo án này hỗ trợ thư giãn, không thay thế điều trị. Nếu đau lưng kéo dài, đau lan xuống chân, tê bì hoặc đau sau chấn thương, hãy đi khám trước khi tập.</p>
+      )}
+    </header>
+
+    <section class="sheet" aria-label="Sơ đồ giáo án">
+      <ol class="sheet-grid">
+        {items.map((it) => (
+          <li class="sheet-item" data-core={it.core ? '1' : '0'} data-slug={it.p} data-b={it.b} data-sides={it.pose.sides ? '1' : '0'} data-name={it.pose.vi} data-cue={it.note || it.pose.steps[it.pose.steps.length > 3 ? 2 : 0]}>
+            <a href={`#${it.p}-${it.i}`}>
+              <span class="si-num">{it.i + 1}</span>
+              <span class="si-fig"><Stick def={it.pose.figure} title={it.pose.vi} /></span>
+              {it.pose.sides && <span class="si-fig si-mirror" hidden><Stick def={it.pose.figure} mirror title={it.pose.vi} /></span>}
+              <span class="si-name">{it.pose.vi}</span>
+              <span class="si-b">{it.b} nhịp thở{it.pose.sides ? ' × 2 bên' : ''}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="sheet-legend"><span class="dot"></span> Vùng vàng sáng: nơi bạn sẽ cảm nhận rõ nhất. Nét xám nhạt: tay hoặc chân phía xa. 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
+    </section>
+
+    <section class="ga-details">
+      <h2 class="ga-h2">Hướng dẫn chi tiết từng tư thế</h2>
+      {items.map((it) => (
+        <div class="detail-wrap" data-core={it.core ? '1' : '0'}>
+          <PoseDetail pose={it.pose} num={it.i + 1} breaths={it.b} note={it.note} id={`${it.p}-${it.i}`} />
+        </div>
+      ))}
+    </section>
+
+    <section class="ga-more">
+      <h2 class="ga-h2">Giáo án khác</h2>
+      <div class="grid">
+        {others.map((s) => (
+          <a class="card" href={`/giao-an/${s.id}`}><span class="meta">~{seqStats(s).minutes} phút</span><h3>{s.name}</h3><p>{s.lead}</p></a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Chế độ tập -->
+  <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Tập theo nhịp thở">
+    <div class="pl-top">
+      <span class="pl-count" id="plCount"></span>
+      <button class="pl-x" id="plClose" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <div class="pl-stage">
+      <div class="pl-fig" id="plFig"></div>
+      <div class="pl-info">
+        <p class="pl-side" id="plSide"></p>
+        <h2 id="plName"></h2>
+        <p class="pl-cue" id="plCue"></p>
+        <div class="pl-breath">
+          <div class="pl-orb" id="plOrb"></div>
+          <div><b id="plWord">Hít vào</b><span id="plLeft"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="pl-bar"><span id="plProg"></span></div>
+    <div class="pl-ctrl">
+      <button type="button" id="plPrev" aria-label="Tư thế trước">⟨</button>
+      <button type="button" id="plPlay" class="main" aria-label="Tạm dừng">❚❚</button>
+      <button type="button" id="plNext" aria-label="Tư thế tiếp">⟩</button>
+      <label class="pl-speed">Nhịp thở
+        <select id="plSpeed"><option value="5">5 giây</option><option value="6" selected>6 giây</option><option value="8">8 giây</option><option value="10">10 giây</option></select>
+      </label>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector('.ga');
+  const lenInputs = document.querySelectorAll('input[name="len"]');
+  const setLen = (v) => {
+    document.querySelectorAll('[data-core="0"]').forEach((el) => (el.hidden = v === 'short'));
+    const q = new URL(location.href);
+    v === 'short' ? q.searchParams.set('ngan', '1') : q.searchParams.delete('ngan');
+    history.replaceState(null, '', q);
+  };
+  lenInputs.forEach((i) => i.addEventListener('change', () => setLen(i.value)));
+  if (new URLSearchParams(location.search).get('ngan')) { lenInputs[1].checked = true; setLen('short'); }
+  document.getElementById('print').addEventListener('click', () => window.print());
+
+  // ---- Chế độ tập theo nhịp thở ----
+  const $ = (id) => document.getElementById(id);
+  const player = $('player');
+  let steps = [], idx = 0, breath = 0, phase = 0, timer = 0, playing = true, sec = Number(root.dataset.breath) || 6;
+
+  function build() {
+    steps = [];
+    document.querySelectorAll('.sheet-item').forEach((li) => {
+      if (li.hidden) return;
+      const base = { name: li.dataset.name, cue: li.dataset.cue, b: Number(li.dataset.b), fig: li.querySelector('.si-fig:not(.si-mirror)').innerHTML };
+      if (li.dataset.sides === '1') {
+        steps.push({ ...base, side: 'Bên phải' });
+        steps.push({ ...base, side: 'Bên trái', fig: li.querySelector('.si-mirror').innerHTML });
+      } else steps.push({ ...base, side: '' });
+    });
+  }
+  function show() {
+    const s = steps[idx];
+    $('plFig').innerHTML = s.fig;
+    $('plName').textContent = s.name;
+    $('plSide').textContent = s.side;
+    $('plCue').textContent = s.cue;
+    $('plCount').textContent = `Tư thế ${idx + 1}/${steps.length}`;
+    $('plProg').style.width = `${(idx / steps.length) * 100}%`;
+    breath = 0; phase = 0; tick(true);
+  }
+  function tick(fresh) {
+    clearTimeout(timer);
+    const s = steps[idx];
+    if (!s) return;
+    if (!fresh) {
+      if (phase === 0) phase = 1; else { phase = 0; breath++; }
+      if (breath >= s.b) {
+        if (idx < steps.length - 1) { idx++; return show(); }
+        $('plWord').textContent = 'Hoàn thành';
+        $('plLeft').textContent = ' · Cảm ơn bạn đã dành thời gian cho chính mình';
+        $('plProg').style.width = '100%';
+        $('plOrb').className = 'pl-orb';
+        return;
+      }
+    }
+    const inhale = phase === 0;
+    const dur = (inhale ? 0.4 : 0.6) * sec * 1000;
+    $('plWord').textContent = inhale ? 'Hít vào' : 'Thở ra';
+    $('plLeft').textContent = ` · còn ${s.b - breath} nhịp`;
+    const orb = $('plOrb');
+    orb.style.transitionDuration = `${dur}ms`;
+    orb.className = 'pl-orb ' + (inhale ? 'in' : 'out');
+    if (playing) timer = setTimeout(() => tick(false), dur);
+  }
+  function open() {
+    build(); if (!steps.length) return;
+    idx = 0; playing = true; $('plPlay').textContent = '❚❚';
+    player.hidden = false; document.body.style.overflow = 'hidden';
+    show();
+    try { navigator.wakeLock && navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function close() { clearTimeout(timer); player.hidden = true; document.body.style.overflow = ''; }
+  $('start').addEventListener('click', open);
+  $('plClose').addEventListener('click', close);
+  $('plNext').addEventListener('click', () => { if (idx < steps.length - 1) { idx++; show(); } });
+  $('plPrev').addEventListener('click', () => { if (idx > 0) { idx--; show(); } });
+  $('plPlay').addEventListener('click', () => {
+    playing = !playing;
+    $('plPlay').textContent = playing ? '❚❚' : '▶';
+    $('plPlay').setAttribute('aria-label', playing ? 'Tạm dừng' : 'Tiếp tục');
+    if (playing) tick(true); else clearTimeout(timer);
+  });
+  $('plSpeed').addEventListener('change', (e) => { sec = Number(e.target.value); });
+  document.addEventListener('keydown', (e) => {
+    if (player.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') $('plNext').click();
+    if (e.key === 'ArrowLeft') $('plPrev').click();
+    if (e.key === ' ') { e.preventDefault(); $('plPlay').click(); }
+  });
+</script>

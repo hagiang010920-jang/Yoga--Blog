@@ -1,0 +1,74 @@
+---
+// Thẻ chi tiết một tư thế: hình, các bước, lỗi sai và cách chỉnh, mẹo, lưu ý, nguồn
+import Stick from './Stick.astro';
+import { bauLabel, levelLabel, areas, HOPKINS } from '../data/poses.js';
+const { pose, num, breaths, note, heading = 'h2', id } = Astro.props;
+const H = heading;
+const srcs = pose.srcs || [pose.src];
+---
+<article class="pose" id={id || pose.slug}>
+  <div class="pose-top">
+    <div class="pose-figs">
+      <figure class="fig-main">
+        <Stick def={pose.figure} title={pose.vi} />
+        {pose.altFigure && <Stick def={pose.altFigure} title={pose.vi} />}
+      </figure>
+    </div>
+    <div class="pose-head">
+      {num && <span class="pose-num">{String(num).padStart(2, '0')}</span>}
+      <H class="pose-name">{pose.vi}</H>
+      <p class="pose-sub"><i>{pose.sa}</i> · {pose.en}</p>
+      <div class="pose-tags">
+        <span class="chip">{levelLabel[pose.level]}</span>
+        {pose.areas.map((a) => <span class="chip soft">{areas[a]}</span>)}
+        <span class={`chip bau-${pose.bau}`}>{bauLabel[pose.bau]}</span>
+      </div>
+      {breaths && <p class="pose-hold"><b>{breaths}</b> nhịp thở{pose.sides ? ' mỗi bên' : ''}</p>}
+      {note && <p class="pose-note">{note}</p>}
+    </div>
+  </div>
+
+  <div class="pose-body">
+    <div class="pose-col">
+    <section class="pose-steps">
+      <h3>Cách vào tư thế</h3>
+      <ol>{pose.steps.map((s) => <li>{s}</li>)}</ol>
+    </section>
+
+    {pose.tips.length > 0 && (
+      <section class="pose-tips">
+        <h3>Mẹo và dụng cụ hỗ trợ</h3>
+        <ul>{pose.tips.map((t) => <li>{t}</li>)}</ul>
+      </section>
+    )}
+
+    {(pose.cautions.length > 0 || pose.bauNote) && (
+      <section class="pose-caution">
+        <h3>Lưu ý an toàn</h3>
+        <ul>
+          {pose.cautions.map((c) => <li>{c}</li>)}
+          {pose.bauNote && <li><b>Mẹ bầu:</b> {pose.bauNote}</li>}
+        </ul>
+      </section>
+    )}
+    </div>
+    <div class="pose-col">
+    <section class="pose-fix">
+      <h3>Lỗi dễ mắc và cách chỉnh</h3>
+      {pose.wrongFigure && (
+        <div class="compare">
+          <figure class="ok"><Stick def={pose.figure} title="Đúng" /><figcaption>Đúng</figcaption></figure>
+          <figure class="no"><Stick def={pose.wrongFigure} wrong title="Sai thường gặp" /><figcaption>Sai thường gặp</figcaption></figure>
+        </div>
+      )}
+      <ul class="fixes">
+        {pose.mistakes.map((m) => (
+          <li><span class="sai">{m.sai}</span><span class="sua">{m.sua}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    </div>
+    <p class="pose-src">Nguồn: {srcs.map((s, i) => <>{i > 0 && ', '}<a href={s} target="_blank" rel="noopener">Yoga Journal</a></>)}{pose.bau !== 'ok' && pose.bauNote && pose.bauNote.includes('Johns Hopkins') && <>, <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a></>}</p>
+  </div>
+</article>
