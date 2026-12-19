@@ -107,7 +107,7 @@ const data = {
       <a class="btn" href="/giao-an/tu-tao">Bắt đầu soạn →</a>
     </section>
 
-    <p class="sources">Nội dung tư thế được tóm lược và Việt hóa từ thư viện tư thế của Yoga Journal; lưu ý cho mẹ bầu theo Johns Hopkins Medicine. Nguồn ghi cụ thể ở từng tư thế. Thông tin chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>
+    <p class="sources">Nội dung tư thế được tóm lược và Việt hóa từ thư viện tư thế của Yoga Journal; lưu ý cho mẹ bầu theo Johns Hopkins Medicine và ACOG. Nguồn ghi cụ thể ở từng tư thế. Thông tin chỉ mang tính tham khảo, không thay thế tư vấn y tế.</p>
   </div>
   <script type="application/json" id="ga-data" set:html={JSON.stringify(data)} />
   <script type="application/json" id="flow-data" set:html={JSON.stringify(flow)} />
@@ -158,7 +158,7 @@ const data = {
     $('resultBest').innerHTML = ''; $('resultMore').innerHTML = ''; $('resultPoses').innerHTML = '';
     if (best) {
       $('resultMsg').textContent = preg
-        ? 'Giáo án dành cho mẹ bầu: không nằm ngửa, không nằm sấp, luôn có điểm tựa. Hãy hỏi bác sĩ sản khoa trước khi tập.'
+        ? 'Giáo án dành cho mẹ bầu: không có tư thế nằm ngửa hay nằm sấp, luôn có tường hoặc ghế để vịn. Hãy hỏi bác sĩ sản khoa trước khi tập.'
         : `Gợi ý cho “${(label || raw).trim()}”:`;
       const c = link(cards[best.s.id]); c.classList.add('best');
       $('resultBest').append(c);

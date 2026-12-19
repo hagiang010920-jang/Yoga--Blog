@@ -4,7 +4,7 @@ import Stick from '../../components/Stick.astro';
 import PoseDetail from '../../components/PoseDetail.astro';
 import Player from '../../components/Player.astro';
 import { sequences, seqStats, BREATH_SEC } from '../../data/sequences.js';
-import { poseBySlug, HOPKINS } from '../../data/poses.js';
+import { poseBySlug, HOPKINS, ACOG } from '../../data/poses.js';
 
 export function getStaticPaths() {
   return sequences.map((s) => ({ params: { id: s.id }, props: { seq: s } }));
@@ -34,10 +34,10 @@ const others = sequences.filter((s) => s.id !== seq.id).slice(0, 4);
         </div>
       </div>
       {seq.prenatal && (
-        <p class="note warn"><strong>Dành cho mẹ bầu:</strong> chỉ tập khi bác sĩ sản khoa đồng ý. Không tập nằm ngửa sau 3 tháng đầu, tránh nóng bức và các động tác dễ ngã. Dừng ngay và gọi bác sĩ nếu ra máu, rỉ ối, chóng mặt, khó thở hoặc thai máy ít đi (theo <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a>).</p>
+        <p class="note warn"><strong>Dành cho mẹ bầu:</strong> hỏi bác sĩ sản khoa trước khi tập. Không tập nằm ngửa sau 3 tháng đầu, tránh yoga nóng, tránh nín thở khi gắng sức và động tác có thể gây ngã (theo <a href={HOPKINS} target="_blank" rel="noopener">Johns Hopkins Medicine</a>). Dừng tập và gọi bác sĩ nếu ra máu âm đạo, chóng mặt hoặc muốn ngất, khó thở trước khi tập, đau ngực, đau đầu, yếu cơ, đau hoặc sưng bắp chân, co tử cung đều và đau, hoặc rỉ nước ối (theo <a href={ACOG} target="_blank" rel="noopener">ACOG, Hội Sản Phụ khoa Hoa Kỳ</a>).</p>
       )}
       {seq.therapy && (
-        <p class="note warn"><strong>Lưu ý:</strong> giáo án này hỗ trợ thư giãn, không thay thế điều trị. Nếu đau lưng kéo dài, đau lan xuống chân, tê bì hoặc đau sau chấn thương, hãy đi khám trước khi tập.</p>
+        <p class="note warn"><strong>Lưu ý:</strong> giáo án này không thay thế điều trị. Nếu đang đau lưng hoặc có bệnh về cột sống (như thoát vị đĩa đệm, loãng xương), hãy hỏi bác sĩ trước khi tập. Dừng lại nếu thấy đau.</p>
       )}
     </header>
 

@@ -55,7 +55,7 @@ const templates = sequences.map((s) => ({ id: s.id, name: s.name, items: s.items
         <p class="bd-msg" id="msg" aria-live="polite"></p>
       </aside>
     </div>
-    <p class="sources">Hướng dẫn từng tư thế: xem trong <a href="/tu-the">thư viện tư thế</a> (nguồn Yoga Journal; lưu ý mẹ bầu theo Johns Hopkins Medicine). 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
+    <p class="sources">Hướng dẫn từng tư thế: xem trong <a href="/tu-the">thư viện tư thế</a> (nguồn Yoga Journal; lưu ý mẹ bầu theo Johns Hopkins Medicine và ACOG). 1 nhịp thở ≈ {BREATH_SEC} giây.</p>
   </div>
   <script type="application/json" id="fig-data" set:html={JSON.stringify(figs)} />
   <script type="application/json" id="bd-data" set:html={JSON.stringify({ lib, templates })} />
