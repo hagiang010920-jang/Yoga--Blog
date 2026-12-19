@@ -1,6 +1,6 @@
 // Cấu hình Cloudflare Workers: phục vụ trang tĩnh trong thư mục dist
 {
-  "name": "yoga--blog",
+  "name": "yoga-blog",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
