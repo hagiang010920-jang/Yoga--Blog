@@ -16,6 +16,7 @@ const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes(top
       <div class="ico-wrap"><Icon name={topic.slug} size={36} /></div>
       <h1>{topic.name}</h1>
       <p>{topic.desc}</p>
+      {topic.slug === 'hit-tho' && <a class="btn" href="/cach-tho">Đọc hướng dẫn cách thở cho người mới</a>}
     </div>
     {posts.length ? <PostList posts={posts} /> : <p style="text-align:center;color:var(--muted)">Bài viết đang được chuẩn bị. Quay lại sớm nhé!</p>}
   </div>

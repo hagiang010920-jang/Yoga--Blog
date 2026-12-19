@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+const poses = [
+  ['Tay đưa lên cao (Chào mặt trời)', 'Hít vào', 'Thân người mở ra, lồng ngực nở'],
+  ['Gập người về trước', 'Thở ra', 'Bụng thu vào, dễ gập sâu hơn'],
+  ['Ngẩng ngực, lưng dài (nửa gập)', 'Hít vào', 'Cột sống duỗi dài'],
+  ['Mèo - Bò: võng lưng (Bò)', 'Hít vào', 'Ngực mở, ngẩng nhẹ'],
+  ['Mèo - Bò: cong lưng (Mèo)', 'Thở ra', 'Rốn kéo vào, cằm thu'],
+  ['Vặn xoắn cột sống', 'Hít vào lưng dài, thở ra vặn', 'Hơi thở ra giúp vặn sâu tự nhiên'],
+  ['Rắn hổ mang, cây cầu (uốn lưng)', 'Hít vào', 'Nâng ngực, nâng hông'],
+  ['Hạ người xuống, trở về', 'Thở ra', 'Thả lỏng, nhẹ nhàng'],
+  ['Giữ tư thế (Chiến binh, Cây...)', 'Thở đều 3 đến 5 nhịp', 'Không nín thở'],
+];
+---
+<Base title="Cách thở khi tập Yoga cho người mới" description="Hướng dẫn thở đúng khi tập Yoga: khi nào hít vào, khi nào thở ra, 4 kỹ thuật thở căn bản và các lỗi thường gặp.">
+  <div class="wrap">
+    <article class="post">
+      <div><a class="tag" href="/chu-de/hit-tho">Hít thở</a><a class="tag" href="/chu-de/nguoi-moi">Cho người mới</a></div>
+      <h1>Cách thở khi tập Yoga: hướng dẫn cho người mới</h1>
+      <p class="meta">Đọc trong 7 phút · Lưu lại để xem khi tập</p>
+
+      <p>Rất nhiều người mới tập Yoga nín thở mà không biết, nhất là khi giữ tư thế khó. Nín thở làm cơ gồng cứng, mau mệt và dễ chóng mặt. Trong Yoga, <strong>hơi thở quan trọng hơn tư thế</strong>: thở đúng thì tư thế tự sâu hơn, tâm cũng lắng lại.</p>
+
+      <div class="breath">
+        <div class="orb"></div>
+        <div>
+          <div class="breath-text"><span class="in">Hít vào...</span><span class="out">Thở ra...</span></div>
+          <small>Thử ngay: hít vào bằng mũi khi vòng tròn nở ra (4 giây), thở ra chậm khi vòng tròn thu lại (6 giây). Làm 5 nhịp.</small>
+        </div>
+      </div>
+
+      <h2>5 nguyên tắc vàng</h2>
+      <ol>
+        <li><strong>Thở bằng mũi</strong>, cả hít vào và thở ra (trừ khi bài tập hướng dẫn khác). Mũi lọc và làm ấm không khí, giúp hơi thở chậm lại.</li>
+        <li><strong>Không bao giờ nín thở</strong> khi đang giữ tư thế. Nếu thấy mình nín thở, đó là dấu hiệu bạn đang cố quá sức. Hãy lùi lại một chút.</li>
+        <li><strong>Mở ra thì hít vào, gập lại thì thở ra.</strong> Đưa tay lên, ngẩng ngực, uốn lưng: hít vào. Gập người, vặn xoắn, hạ xuống: thở ra.</li>
+        <li><strong>Hơi thở dẫn chuyển động.</strong> Bắt đầu hít (hoặc thở) trước, rồi mới di chuyển theo, không để chuyển động đi trước hơi thở.</li>
+        <li><strong>Thở ra dài hơn hít vào</strong> khi muốn thư giãn. Đây là cách đơn giản nhất để cơ thể bình tĩnh lại.</li>
+      </ol>
+
+      <h2>Khi nào hít vào, khi nào thở ra?</h2>
+      <p>Bảng tham khảo cho các động tác thường gặp:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Động tác</th><th>Hơi thở</th><th>Vì sao</th></tr></thead>
+          <tbody>{poses.map(([a, b, c]) => <tr><td>{a}</td><td><strong>{b}</strong></td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>Mẹo nhớ nhanh: <strong>lên là hít, xuống là thở</strong>. Nếu quên, cứ thở tự nhiên, miễn là không nín thở.</p>
+
+      <h2>4 kỹ thuật thở căn bản</h2>
+
+      <h3>1. Thở bụng (thở cơ hoành): học đầu tiên</h3>
+      <p>Nằm ngửa, co gối, một tay đặt lên ngực, một tay lên bụng. Hít vào chậm qua mũi để bụng phồng lên, tay trên ngực gần như không động. Thở ra để bụng xẹp xuống. Tập 5 đến 10 hơi. Xem hướng dẫn chi tiết: <a href="/bai-viet/tho-bung-cho-nguoi-moi">Thở bụng cho người mới</a>.</p>
+
+      <h3>2. Thở 3 phần: hơi thở trọn vẹn</h3>
+      <p>Hít vào lần lượt: bụng phồng, rồi sườn nở sang hai bên, rồi ngực trên nâng nhẹ. Thở ra ngược lại: ngực, sườn, rồi bụng. Giống như rót nước vào ly từ đáy lên miệng. Tập 5 hơi khi ngồi thẳng lưng.</p>
+
+      <h3>3. Thở Ujjayi nhẹ: hơi thở khi tập tư thế</h3>
+      <p>Hơi khép cổ họng như khi nói thầm "haaa" nhưng miệng đóng, thở qua mũi. Hơi thở sẽ có tiếng nhẹ như sóng biển. Tiếng thở giúp bạn <strong>nghe được</strong> mình có đang thở đều không. Chỉ cần nhẹ thôi, không ép cổ họng.</p>
+
+      <h3>4. Thở 4-6: thư giãn trước khi ngủ</h3>
+      <p>Hít vào đếm 4, thở ra đếm 6. Làm 3 đến 5 phút. Thở ra dài hơn hít vào giúp nhịp tim chậm lại và tâm trí yên hơn. Rất hợp để kết thúc buổi tập hoặc khi thấy lo âu.</p>
+
+      <h2>Lỗi thường gặp và cách sửa</h2>
+      <ul>
+        <li><strong>Nín thở khi giữ tư thế khó:</strong> đếm hơi thở thay vì đếm giây, "giữ 5 hơi thở".</li>
+        <li><strong>Nhô vai lên khi hít vào:</strong> thả vai xa tai, để bụng và sườn làm việc.</li>
+        <li><strong>Thở bằng miệng, hổn hển:</strong> bạn đang tập quá nhanh hoặc quá sức. Về tư thế Em bé, thở chậm lại.</li>
+        <li><strong>Cố hít thật sâu, thật nhiều:</strong> thở sâu là thở chậm, không phải thở mạnh. Nếu chóng mặt, trở về nhịp bình thường.</li>
+        <li><strong>Gồng bụng cứng suốt buổi:</strong> bụng cần mềm để hơi thở xuống được.</li>
+      </ul>
+
+      <h2>Bài tập 5 phút mỗi ngày</h2>
+      <ol>
+        <li><strong>Phút 1:</strong> ngồi thẳng, chỉ quan sát hơi thở tự nhiên, không thay đổi gì.</li>
+        <li><strong>Phút 2 và 3:</strong> thở bụng, một tay đặt trên bụng.</li>
+        <li><strong>Phút 4:</strong> thở 3 phần.</li>
+        <li><strong>Phút 5:</strong> thở 4-6, mắt nhắm.</li>
+      </ol>
+      <p>Sau 1 đến 2 tuần, bạn sẽ thấy mình tự thở đúng khi tập mà không cần nghĩ. Muốn đi xa hơn, hãy thử <a href="/bai-viet/thien-5-phut-cho-nguoi-moi">thiền 5 phút</a> hoặc <a href="/bai-viet/chuoi-10-phut-buoi-sang">chuỗi 10 phút buổi sáng</a> và áp dụng nguyên tắc "lên hít, xuống thở".</p>
+
+      <p class="note"><strong>An toàn:</strong> Mẹ bầu không nín thở và không tập các kiểu thở mạnh, nhanh (như thở ống bễ). Người có bệnh tim, huyết áp, hen suyễn hay đang mang thai nên hỏi ý kiến bác sĩ trước khi tập các kỹ thuật thở nâng cao. Dừng lại ngay nếu thấy chóng mặt hoặc khó chịu.</p>
+
+      <p class="sources">Tham khảo: <a href="https://www.health.harvard.edu/mind-and-mood/relaxation-techniques-breath-control-helps-quell-errant-stress-response" rel="nofollow noopener" target="_blank">Harvard Health: Breath control</a> · <a href="https://www.health.harvard.edu/blog/ease-anxiety-and-stress-take-a-belly-breather-201904261861" rel="nofollow noopener" target="_blank">Harvard Health: Belly breathing</a> · <a href="https://www.yogauonline.com/yoga-practice-teaching-tips/yoga-for-beginners/yoga-for-beginners-developing-your-breath-in-yoga-postures" rel="nofollow noopener" target="_blank">YogaUOnline: Breath in yoga postures</a></p>
+    </article>
+  </div>
+</Base>
