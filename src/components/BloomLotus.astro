@@ -1,20 +1,16 @@
 ---
-// Khung cho hoa sen 3 chiều (src/lib/lotus.js). Máy không có WebGL2 thì thấy hoa nét tĩnh.
-import Lotus from './Lotus.astro';
+// Khung cho hoa sen nở dần (src/lib/lotus.js), phía sau là vòng sóng nước.
+const waves = [150, 176, 206, 240, 278];
 ---
-<div class="bloom" id="bloom" role="img" aria-label="Hoa sen nở dần theo thời gian ngồi thiền">
-  <div class="sun"></div>
+<div class="bloom" role="img" aria-label="Hoa sen nở dần theo thời gian ngồi thiền">
+  <svg viewBox="-150 -150 300 300" fill="none" stroke="#b9b1a2" aria-hidden="true">
+    {waves.map((r, i) => <circle r={r} stroke-width=".7" opacity={0.75 - i * 0.14} />)}
+  </svg>
   <canvas id="lotus"></canvas>
-  <div class="still"><Lotus width={300} /></div>
 </div>
 
 <style>
-  .bloom { position: relative; aspect-ratio: 4 / 3; }
+  .bloom { position: relative; aspect-ratio: 1; max-width: 520px; margin: 0 auto; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .bloom:not(:global([data-look="tren"])) canvas { -webkit-mask-image: linear-gradient(#000 80%, transparent 99%); mask-image: linear-gradient(#000 80%, transparent 99%); }
-  .sun { position: absolute; left: 50%; top: 6%; width: 50%; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); background: #f6f1e7; }
-  .bloom:global([data-look="tren"]) .sun { display: none; }
-  .still { position: absolute; inset: 0; display: none; place-items: center; }
-  .bloom:global(.flat) .still { display: grid; }
-  .bloom:global(.flat) canvas { display: none; }
 </style>
