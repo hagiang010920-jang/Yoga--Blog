@@ -17,6 +17,7 @@ const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes(top
       <h1>{topic.name}</h1>
       <p>{topic.desc}</p>
       {topic.slug === 'hit-tho' && <a class="btn" href="/cach-tho">Đọc hướng dẫn cách thở cho người mới</a>}
+      {topic.slug === 'thien' && <a class="btn" href="/thien">Mở Góc thiền: ngồi cùng hoa sen nở</a>}
       {topic.slug === 'dinh-duong' && <a class="btn" href="/dinh-duong">Mở Bếp dinh dưỡng: tính calo và thực đơn</a>}
     </div>
     {posts.length ? <PostList posts={posts} /> : <p style="text-align:center;color:var(--muted)">Bài viết đang được chuẩn bị. Quay lại sớm nhé!</p>}
