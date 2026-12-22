@@ -106,7 +106,7 @@ const TOP = [
 ];
 const LOOKS = {
   ngoc: { look: 0, tilt: 0.56, zoom: 0.92, off: -0.36, rows: SIDE, wild: 1, mirror: true },
-  net: { look: 1, tilt: 0.36, zoom: 0.92, off: -0.42, rows: SIDE, wild: 0.6, mirror: false },
+  net: { look: 1, tilt: 0.36, zoom: 0.92, off: -0.56, rows: SIDE, wild: 0.6, mirror: false },
   tren: { look: 2, tilt: 1.5708, zoom: 0.7, off: 0, rows: TOP, wild: 0, mirror: false },
 };
 
