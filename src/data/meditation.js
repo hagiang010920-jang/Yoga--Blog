@@ -8,44 +8,71 @@ export const SOURCES = [
   { id: 'who', short: 'WHO', name: 'Doing What Matters in Times of Stress', org: 'Tổ chức Y tế Thế giới (WHO), có bản tiếng Việt', url: 'https://www.who.int/publications/i/item/9789240003927' },
 ];
 
-// cues: [thời điểm tính theo phần của buổi ngồi (0 đến 1), lời dẫn]
+// Giọng dẫn: tạo bằng máy với VieNeu-TTS (Apache 2.0). Tệp ở public/am-thanh/thien/<giọng>/<mã câu>.mp3
+export const VOICES = [
+  { id: 'ngoc-linh', name: 'Nữ miền Bắc' },
+  { id: 'my-duyen', name: 'Nữ miền Nam' },
+  { id: 'tam-duc', name: 'Nam miền Bắc' },
+];
+
+// cues: [thời điểm, mã câu, lời dẫn]. Thời điểm từ 0 đến 1 là phần của buổi ngồi; số âm là số giây trước khi hết giờ.
+// more: câu nhắc thêm, chỉ dùng cho buổi từ 10 phút để khoảng lặng không quá dài.
 export const PRACTICES = [
   {
     id: 'hoi-tho', name: 'Theo hơi thở', how: 'Ngồi yên, chú ý hơi thở vào và ra', src: ['torbay', 'emm'],
     cues: [
-      [0, 'Ngồi thoải mái, lưng thẳng vừa đủ, hai vai thả lỏng.'],
-      [0.08, 'Nhắm mắt nếu thấy dễ chịu, hoặc nhìn vào một điểm trước mặt.'],
-      [0.16, 'Cảm nhận chỗ cơ thể chạm vào sàn, vào ghế.'],
-      [0.28, 'Đưa chú ý về hơi thở. Không cần thay đổi nhịp thở.'],
-      [0.42, 'Theo trọn một hơi vào, rồi trọn một hơi ra.'],
-      [0.56, 'Tâm trí đi lang thang là chuyện bình thường.'],
-      [0.66, 'Nhận ra nó vừa đi đâu, rồi nhẹ nhàng trở về với hơi thở.'],
-      [0.8, 'Đi nữa cũng không sao. Mỗi lần trở về chính là luyện tập.'],
-      [0.94, 'Ngồi yên thêm một chút. Khi sẵn sàng, từ từ mở mắt.'],
+      [0, 'b1', 'Bạn hãy ngồi thật thoải mái. Lưng thẳng vừa đủ, hai vai thả lỏng.'],
+      [0.1, 'b2', 'Nếu thấy dễ chịu, hãy nhẹ nhàng nhắm mắt lại.'],
+      [0.18, 'b3', 'Cảm nhận những chỗ cơ thể đang chạm xuống sàn, xuống ghế.'],
+      [0.28, 'b4', 'Bây giờ, đưa sự chú ý về hơi thở. Không cần thay đổi gì cả, cứ để hơi thở tự nhiên.'],
+      [0.42, 'b5', 'Cảm nhận trọn một hơi thở vào. Rồi trọn một hơi thở ra.'],
+      [0.56, 'b6', 'Tâm trí có thể đi lang thang. Đó là chuyện rất bình thường.'],
+      [0.66, 'b7', 'Khi nhận ra, bạn chỉ cần nhẹ nhàng trở về với hơi thở.'],
+      [0.8, 'b8', 'Nếu lại đi xa, cũng không sao. Mỗi lần trở về, chính là một lần luyện tập.'],
+      [-20, 'b9', 'Buổi thiền sắp kết thúc. Hãy ngồi yên thêm một lát. Khi sẵn sàng, bạn từ từ mở mắt.'],
+    ],
+    more: [
+      [0.35, 'br1', 'Cảm nhận hơi thở ở mũi, hoặc ở bụng.'],
+      [0.49, 'br3', 'Chỉ cần ở đây, với hơi thở vào, và hơi thở ra.'],
+      [0.73, 'br2', 'Nếu tâm trí vừa đi đâu đó, hãy nhẹ nhàng trở về với hơi thở.'],
+      [0.88, 'br3', 'Chỉ cần ở đây, với hơi thở vào, và hơi thở ra.'],
     ],
   },
   {
     id: 'quet-co-the', name: 'Quét cơ thể', how: 'Nằm hoặc ngồi, đưa chú ý từ đầu xuống chân', src: ['mayo'],
     cues: [
-      [0, 'Nằm xuống hoặc ngồi thoải mái. Thở chậm và sâu.'],
-      [0.1, 'Đưa chú ý lên đầu và khuôn mặt.'],
-      [0.22, 'Chậm rãi xuống cổ và hai vai.'],
-      [0.34, 'Xuống hai cánh tay, đến từng ngón tay.'],
-      [0.46, 'Xuống ngực và bụng.'],
-      [0.58, 'Xuống lưng và hông.'],
-      [0.7, 'Xuống đùi, đầu gối, cẳng chân.'],
-      [0.82, 'Đến bàn chân và các ngón chân.'],
-      [0.92, 'Ấm hay mát, dễ chịu hay không, chỉ nhận biết, không phán xét.'],
+      [0, 'q1', 'Bạn hãy nằm xuống, hoặc ngồi thật thoải mái. Hãy thở thật chậm, và thật sâu.'],
+      [0.1, 'q2', 'Đưa sự chú ý lên đỉnh đầu, rồi đến khuôn mặt.'],
+      [0.2, 'q3', 'Chậm rãi đi xuống cổ, và hai vai.'],
+      [0.3, 'q4', 'Đi xuống hai cánh tay, đến từng ngón tay.'],
+      [0.4, 'q5', 'Cảm nhận vùng ngực, và vùng bụng.'],
+      [0.5, 'q6', 'Đi xuống lưng, và hai bên hông.'],
+      [0.6, 'q7', 'Đi xuống hai đùi, xuống đầu gối, rồi đến cẳng chân.'],
+      [0.7, 'q8', 'Đến bàn chân, và các ngón chân.'],
+      [0.8, 'q9', 'Có thể bạn thấy ấm, hoặc mát, dễ chịu, hoặc không. Chỉ cần nhận biết, không cần phán xét.'],
+      [-20, 'q10', 'Buổi thiền sắp kết thúc. Khi sẵn sàng, bạn từ từ mở mắt.'],
+    ],
+    more: [
+      [0.25, 'qr2', 'Cứ thở chậm, và sâu.'],
+      [0.45, 'qr3', 'Nếu có suy nghĩ hay cảm xúc nào đến, chỉ cần nhận biết, không phán xét.'],
+      [0.65, 'qr2', 'Cứ thở chậm, và sâu.'],
+      [0.9, 'qr2', 'Cứ thở chậm, và sâu.'],
     ],
   },
   {
     id: 'di-bo', name: 'Đi bộ chậm', how: 'Bước thật chậm, chú ý từng bước chân', src: ['mayo'],
     cues: [
-      [0, 'Bước đi thật chậm.'],
-      [0.12, 'Chú ý cảm giác của từng bước chân.'],
-      [0.35, 'Để ý bàn chân chuyển động và giữ thăng bằng cho cơ thể.'],
-      [0.6, 'Bạn đang nhìn thấy gì, nghe thấy gì quanh mình?'],
-      [0.8, 'Trở lại với cảm giác của từng bước chân.'],
+      [0, 'w1', 'Hãy bước đi, thật chậm.'],
+      [0.12, 'w2', 'Chú ý cảm giác của từng bước chân.'],
+      [0.35, 'w3', 'Để ý bàn chân đang chuyển động, và giữ thăng bằng cho cơ thể.'],
+      [0.58, 'w4', 'Bạn đang nhìn thấy gì? Và đang nghe thấy gì, ở xung quanh mình?'],
+      [0.78, 'w5', 'Trở lại với cảm giác của từng bước chân.'],
+      [-20, 'w6', 'Sắp hết giờ rồi. Hãy bước chậm lại, và dừng lại khi bạn sẵn sàng.'],
+    ],
+    more: [
+      [0.23, 'w1', 'Hãy bước đi, thật chậm.'],
+      [0.47, 'w5', 'Trở lại với cảm giác của từng bước chân.'],
+      [0.68, 'w3', 'Để ý bàn chân đang chuyển động, và giữ thăng bằng cho cơ thể.'],
     ],
   },
 ];

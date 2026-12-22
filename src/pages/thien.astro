@@ -2,54 +2,52 @@
 import Base from '../layouts/Base.astro';
 import BloomLotus from '../components/BloomLotus.astro';
 import PostList from '../components/PostList.astro';
-import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH } from '../data/meditation.js';
+import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH, VOICES } from '../data/meditation.js';
 import { getPosts } from '../data/posts.js';
 const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes('thien'));
 const preview = import.meta.env.PUBLIC_PREVIEW === '1';
 const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 ---
-<Base title="Góc thiền cho người mới" description="Ngồi thiền 3, 5, 10 hoặc 20 phút cùng hoa sen nở dần, tiếng chuông và lời dẫn tiếng Việt. Hướng dẫn cho người mới theo NHS, Mayo Clinic, NCCIH và WHO.">
+<Base title="Góc thiền cho người mới" description="Ngồi thiền 3, 5, 10 hoặc 20 phút cùng hoa sen nở dần, tiếng chuông và giọng dẫn tiếng Việt. Hướng dẫn cho người mới theo NHS, Mayo Clinic, NCCIH và WHO.">
   <div class="gt">
     {preview && <p class="demo-bar">Bản xem thử, chưa đăng lên trang</p>}
     <div class="stage" id="stage">
       <div class="flower-box">
         <BloomLotus />
-        {preview && (
-          <fieldset class="looks">
-            <legend>Bạn thích hoa sen nào?</legend>
-            {[['suong', 'A. Sen sương'], ['mandala', 'B. Mandala'], ['giay', 'C. Sen giấy']].map(([v, n], i) => (
-              <label><input type="radio" name="look" id={`l-${v}`} value={v} checked={i === 0} /><span>{n}</span></label>
-            ))}
-            <label class="few"><input type="radio" name="few" id="few-1" value="1" checked /><span>Ít cánh</span></label>
-            <label class="few"><input type="radio" name="few" id="few-0" value="0" /><span>Nhiều cánh</span></label>
-          </fieldset>
-        )}
       </div>
 
       <div class="panel" id="setup">
         <h1>Ngồi xuống một chút</h1>
-        <p class="sub">Hoa sen nở dần theo thời gian bạn ngồi. Chuông báo lúc bắt đầu và lúc kết thúc.</p>
+        <p class="sub">Nhắm mắt lại, giọng dẫn sẽ đi cùng bạn. Chuông báo lúc bắt đầu và lúc kết thúc.</p>
         <fieldset class="kinds">
           <legend>Hôm nay bạn muốn</legend>
           {PRACTICES.map((p, i) => (
             <label><input type="radio" name="kind" id={`k-${p.id}`} value={p.id} checked={i === 0} /><span><b>{p.name}</b><small>{p.how}</small></span></label>
           ))}
         </fieldset>
+        {preview && (
+          <fieldset class="mins voices">
+            <legend>Giọng dẫn (bấm để nghe thử)</legend>
+            {VOICES.map((v, i) => <label><input type="radio" name="voice" id={`v-${v.id}`} value={v.id} checked={i === 0} /><span>{v.name}</span></label>)}
+          </fieldset>
+        )}
         <fieldset class="mins">
           <legend>Trong</legend>
           {MINUTES.map((m) => <label><input type="radio" name="min" id={`m-${m}`} value={m} checked={m === 5} /><span>{m} phút</span></label>)}
         </fieldset>
         <div class="go">
           <button class="btn" id="start" type="button">Bắt đầu</button>
+          <label class="sw"><input type="checkbox" id="voice" checked /> Giọng dẫn</label>
           <label class="sw"><input type="checkbox" id="bell" checked /> Tiếng chuông</label>
-          <label class="sw"><input type="checkbox" id="words" checked /> Lời dẫn</label>
+          <label class="sw"><input type="checkbox" id="words" checked /> Hiện chữ</label>
         </div>
-        {preview && <button class="fast" id="fast" type="button">Xem nhanh cả buổi trong 30 giây</button>}
+        {preview && <button class="fast" id="fast" type="button">Nghe nhanh cả buổi trong 90 giây</button>}
       </div>
 
       <div class="panel" id="sit" hidden>
         <p class="cue" id="cue" aria-live="polite"></p>
         <p class="left" id="left"></p>
+        <p class="note" id="note" role="status"></p>
         <div class="go">
           <button class="btn ghost" id="pause" type="button">Tạm dừng</button>
           <button class="btn ghost" id="stop" type="button">Kết thúc</button>
@@ -115,14 +113,14 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
         <ul class="srcs">
           {SOURCES.map((s) => <li id={`nguon-${s.id}`}><a href={s.url} target="_blank" rel="noopener">{s.name}</a><span>{s.org}</span></li>)}
         </ul>
-        <p class="credit">Lời dẫn: "Theo hơi thở" soạn theo {S.torbay.short} và {S.emm.short}. "Quét cơ thể" và "Đi bộ chậm" soạn theo {S.mayo.short}. Tiếng chuông do trang tự tạo bằng máy.</p>
+        <p class="credit">Lời dẫn: "Theo hơi thở" soạn theo {S.torbay.short} và {S.emm.short}. "Quét cơ thể" và "Đi bộ chậm" soạn theo {S.mayo.short}. Giọng dẫn và tiếng chuông được tạo bằng máy; giọng đọc dùng <a href="https://github.com/pnnbao97/VieNeu-TTS" target="_blank" rel="noopener">VieNeu-TTS</a>.</p>
       </section>
     </div>
   </div>
 </Base>
 
 <script>
-  import { PRACTICES } from '../data/meditation.js';
+  import { PRACTICES, VOICES } from '../data/meditation.js';
   import { createLotus } from '../lib/lotus.js';
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
@@ -132,17 +130,6 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 
   const flower = createLotus($('lotus'));
   function draw(t) { shown = t; flower.draw(t); }
-
-  // Chọn kiểu hoa (chỉ có ở bản xem thử): đổi kiểu rồi cho hoa nở lại một lượt
-  let replay = 0;
-  document.querySelectorAll('.looks input').forEach((r) => r.addEventListener('change', () => {
-    flower.setStyle(document.querySelector('input[name=look]:checked').value, $('few-1').checked);
-    cancelAnimationFrame(replay);
-    if (calm) return draw(1);
-    const t0 = performance.now();
-    const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 6000)); draw(k); if (k < 1 && !s) replay = requestAnimationFrame(step); };
-    replay = requestAnimationFrame(step);
-  }));
 
   // Chuông: cộng vài âm hình sin tắt dần, không dùng tệp âm thanh nào
   let ac;
@@ -160,17 +147,72 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
     }
   }
 
+  // Giọng dẫn: tải trước các câu của buổi thiền, phát lần lượt, không bao giờ chồng lên nhau
+  const clips = new Map();
+  let speaking = null, freeAt = 0;
+  const voiceId = () => document.querySelector('input[name=voice]:checked')?.value ?? VOICES[0].id;
+  function load(id) {
+    const url = `/am-thanh/thien/${voiceId()}/${id}.mp3`;
+    if (!clips.has(url)) {
+      const clip = { buffer: null };
+      clip.ready = fetch(url)
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((data) => ac.decodeAudioData(data))
+        .then((buffer) => { clip.buffer = buffer; })
+        .catch(() => { clip.failed = true; clips.delete(url); });
+      clips.set(url, clip);
+    }
+    return clips.get(url);
+  }
+  function speak(clip) {
+    hush();
+    speaking = ac.createBufferSource();
+    speaking.buffer = clip.buffer;
+    const gain = ac.createGain();
+    gain.gain.value = 1.65; // tệp thu ở mức nhỏ, nâng lên cho vừa nghe trên điện thoại
+    speaking.connect(gain).connect(ac.destination);
+    speaking.start();
+    freeAt = ac.currentTime + clip.buffer.duration + 1;
+  }
+  function hush() { try { speaking?.stop(); } catch {} speaking = null; freeAt = 0; }
+  function openAudio() {
+    try {
+      ac ??= new AudioContext();
+      ac.resume();
+      // iPhone: phát được cả khi gạt nút im lặng
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch { ac = null; }
+  }
+  // Bấm chọn giọng thì nghe thử một câu (chỉ có ở bản xem thử)
+  document.querySelectorAll('input[name=voice]').forEach((r) => r.addEventListener('click', async () => {
+    openAudio();
+    if (!ac) return;
+    const id = voiceId(), clip = load('b1');
+    await clip.ready;
+    if (clip.buffer && id === voiceId() && !s) speak(clip);
+  }));
+
   let s = null, timer = 0, lock = null;
   const elapsed = () => s.before + (s.since ? Date.now() - s.since : 0);
   const show = (id) => ['setup', 'sit', 'done'].forEach((x) => ($(x).hidden = x !== id));
   const awake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch { lock = null; } };
   const sleepOk = () => { lock?.release?.().catch(() => {}); lock = null; };
 
+  const NO_VOICE = 'Không phát được giọng dẫn, bạn xem tạm lời dẫn bằng chữ nhé.';
+
   function begin(seconds) {
     const kind = document.querySelector('input[name=kind]:checked').value;
     $('done-sub').hidden = kind === 'di-bo';
-    s = { ms: seconds * 1000, before: 0, since: Date.now(), cues: PRACTICES.find((p) => p.id === kind).cues, from: shown, cue: '' };
-    try { ac ??= new AudioContext(); ac.resume(); } catch { ac = null; }
+    const ms = seconds * 1000, p = PRACTICES.find((x) => x.id === kind);
+    openAudio(); hush();
+    const voice = $('voice').checked && !!ac;
+    // Câu đầu tiên đợi chuông ngân bớt rồi mới vào
+    const cues = [...p.cues, ...(seconds >= 600 ? p.more : [])]
+      .map(([at, id, text]) => ({ at: at < 0 ? ms + at * 1000 : Math.max(at * ms, $('bell').checked ? 4500 : 1000), text, clip: voice ? load(id) : null }))
+      .sort((x, y) => x.at - y.at);
+    s = { ms, before: 0, since: Date.now(), cues, next: 0, from: shown };
+    $('note').textContent = $('voice').checked && !ac ? NO_VOICE : '';
+    $('cue').setAttribute('aria-live', voice ? 'off' : 'polite');
     $('cue').textContent = '';
     $('pause').textContent = 'Tạm dừng';
     show('sit');
@@ -188,21 +230,29 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
     const ms = elapsed(), t = Math.min(1, ms / s.ms);
     const fold = Math.min(1, ms / 1600); // hoa khép lại thành nụ rồi mới nở
     draw(fold < 1 && !calm ? s.from * (1 - ease(fold)) : t);
-    const cue = $('words').checked ? s.cues.findLast(([at]) => t >= at)[1] : '';
-    if (cue !== s.cue) {
-      s.cue = cue;
-      const el = $('cue');
-      el.classList.remove('in'); void el.offsetWidth;
-      el.textContent = cue; el.classList.add('in');
+    const c = s.cues[s.next];
+    // Câu sau đợi câu trước nói xong; mạng chậm thì đợi tải tối đa 5 giây
+    const talking = !!speaking && ac.currentTime < freeAt;
+    const waiting = c?.clip && !c.clip.buffer && !c.clip.failed && ms < c.at + 5000;
+    if (c && ms >= c.at && !talking && !waiting) {
+      s.next++;
+      if (c.clip?.buffer) speak(c.clip);
+      else if (c.clip) $('note').textContent = NO_VOICE;
+      if ($('words').checked || (c.clip && !c.clip.buffer)) {
+        const el = $('cue');
+        el.classList.remove('in'); void el.offsetWidth;
+        el.textContent = c.text; el.classList.add('in');
+      }
     }
     const r = Math.max(0, Math.ceil((s.ms - ms) / 1000));
     $('left').textContent = `Còn ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
-    if (t >= 1) finish(true);
+    if (t >= 1 && !talking) finish(true);
   }
 
   function finish(full) {
     const sec = Math.round(Math.min(elapsed(), s.ms) / 1000);
-    s = null; clearInterval(timer); sleepOk();
+    s = null; clearInterval(timer); sleepOk(); hush();
+    ac?.resume();
     if (full) { draw(1); ring(); }
     const m = Math.floor(sec / 60);
     $('done-h').textContent = m ? `Bạn vừa dành ${m} phút${sec % 60 ? ` ${sec % 60} giây` : ''} cho mình` : `Bạn vừa dành ${sec} giây cho mình`;
@@ -211,10 +261,10 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   }
 
   $('start').onclick = () => begin(60 * document.querySelector('input[name=min]:checked').value);
-  $('fast')?.addEventListener('click', () => begin(30));
+  $('fast')?.addEventListener('click', () => begin(90));
   $('pause').onclick = () => {
-    if (s.since) { s.before = elapsed(); s.since = 0; $('pause').textContent = 'Ngồi tiếp'; sleepOk(); }
-    else { s.since = Date.now(); $('pause').textContent = 'Tạm dừng'; awake(); }
+    if (s.since) { s.before = elapsed(); s.since = 0; $('pause').textContent = 'Ngồi tiếp'; sleepOk(); ac?.suspend(); }
+    else { s.since = Date.now(); $('pause').textContent = 'Tạm dừng'; awake(); ac?.resume(); }
   };
   $('stop').onclick = () => finish(false);
   $('again').onclick = () => {
@@ -230,12 +280,6 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .demo-bar { margin: 0; padding: 8px 16px; text-align: center; background: var(--text); color: #fff; font-size: .88rem; }
   .stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; padding: clamp(20px, 4vw, 56px) max(24px, calc((100vw - 1160px) / 2)); background: #ecebe7; position: relative; isolation: isolate; overflow: clip; }
   .flower-box { position: relative; }
-  .looks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
-  .looks label { grid-column: span 2; }
-  .looks .few { grid-column: span 3; }
-  .looks legend { text-align: center; width: 100%; }
-  .looks span { text-align: center; padding: 10px 4px; font-size: .94rem; font-weight: 400; background: var(--paper); }
-  .sitting .looks { display: none; }
   .stage h1, .stage h2 { font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.1; margin: 0 0 10px; outline: 0; }
   .panel { background: var(--paper); border-radius: 24px; padding: clamp(20px, 3vw, 36px); }
   .panel[hidden] { display: none; }
@@ -268,6 +312,11 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .cue { font-family: var(--serif); font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.3; min-height: 2.6em; margin: 0; display: grid; place-items: center; text-wrap: balance; color: #24282b; }
   .cue.in { animation: cue 1.4s ease-out; }
   @keyframes cue { from { opacity: 0; } }
+  .voices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .voices span { white-space: normal; text-wrap: balance; }
+  .voices legend { grid-column: 1 / -1; }
+  .note { margin: 0 0 12px; font-size: .92rem; color: #43484c; }
+  .note:empty { display: none; }
   .left { margin: 4px 0 14px; color: #4a4f53; font-variant-numeric: tabular-nums; }
   :global(html.no-scroll) { overflow: hidden; }
 
