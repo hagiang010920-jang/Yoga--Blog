@@ -12,7 +12,17 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   <div class="gt">
     {preview && <p class="demo-bar">Bản xem thử, chưa đăng lên trang</p>}
     <div class="stage" id="stage">
-      <div class="flower-box"><BloomLotus /></div>
+      <div class="flower-box">
+        <BloomLotus />
+        {preview && (
+          <fieldset class="looks">
+            <legend>Bạn thích hoa sen nào?</legend>
+            {[['ngoc', '1. Ngọc trai'], ['net', '2. Nét vàng'], ['tren', '3. Nhìn từ trên']].map(([v, n], i) => (
+              <label><input type="radio" name="look" id={`l-${v}`} value={v} checked={i === 0} /><span>{n}</span></label>
+            ))}
+          </fieldset>
+        )}
+      </div>
 
       <div class="panel" id="setup">
         <h1>Ngồi xuống một chút</h1>
@@ -111,22 +121,28 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 
 <script>
   import { PRACTICES } from '../data/meditation.js';
+  import { createLotus } from '../lib/lotus.js';
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
-  const petals = [...document.querySelectorAll('.petal')].map((el) => ({ el, a: +el.dataset.a, s: +el.dataset.s, e: +el.dataset.e }));
-  const heart = document.querySelector('.heart');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = (x) => x * x * (3 - 2 * x);
   let shown = 1;
 
-  function draw(t) {
-    shown = t;
-    for (const p of petals) {
-      const k = ease(Math.min(1, Math.max(0, (t - p.s) / (p.e - p.s))));
-      p.el.setAttribute('transform', `rotate(${(p.a * (0.1 + 0.9 * k)).toFixed(2)}) scale(${(0.7 + 0.3 * k).toFixed(3)} ${(0.8 + 0.2 * k).toFixed(3)})`);
-    }
-    heart.style.opacity = ease(Math.min(1, Math.max(0, (t - 0.45) / 0.4)));
-  }
+  const flower = createLotus($('lotus'));
+  if (!flower) $('bloom').classList.add('flat');
+  function draw(t) { shown = t; flower?.draw(t); }
+
+  // Chọn kiểu hoa (chỉ có ở bản xem thử): đổi kiểu rồi cho hoa nở lại một lượt
+  let replay = 0;
+  document.querySelectorAll('input[name=look]').forEach((r) => r.addEventListener('change', () => {
+    stage.dataset.look = $('bloom').dataset.look = r.value;
+    flower?.setStyle(r.value);
+    cancelAnimationFrame(replay);
+    if (calm) return draw(1);
+    const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 6000)); draw(k); if (k < 1 && !s) replay = requestAnimationFrame(step); };
+    replay = requestAnimationFrame(step);
+  }));
 
   // Chuông: cộng vài âm hình sin tắt dần, không dùng tệp âm thanh nào
   let ac;
@@ -214,8 +230,13 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .demo-bar { margin: 0; padding: 8px 16px; text-align: center; background: var(--text); color: #fff; font-size: .88rem; }
   .stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; padding: clamp(20px, 4vw, 56px) max(24px, calc((100vw - 1160px) / 2)); background: #ecebe7; position: relative; isolation: isolate; overflow: clip; --water: #dedad2; }
   .flower-box { position: relative; }
-  .flower-box::before { content: ''; position: absolute; z-index: -1; top: 77%; left: -100vw; width: 300vw; height: 200vh; background: var(--water); }
-  .flower-box :global(svg) { width: 100%; display: block; }
+  .flower-box::before { content: ''; position: absolute; z-index: -1; top: 68%; left: -100vw; width: 300vw; height: 200vh; background: var(--water); }
+  .stage[data-look="tren"] { --water: #ecebe7; }
+  .stage.sitting[data-look="tren"] { --water: #dcd8d0; }
+  .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+  .looks legend { text-align: center; width: 100%; }
+  .looks span { text-align: center; padding: 10px 4px; font-size: .94rem; font-weight: 400; background: var(--paper); }
+  .sitting .looks { display: none; }
   .stage h1, .stage h2 { font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1.1; margin: 0 0 10px; outline: 0; }
   .panel { background: var(--paper); border-radius: 24px; padding: clamp(20px, 3vw, 36px); }
   .panel[hidden] { display: none; }
@@ -285,8 +306,8 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .credit { font-size: .88rem; color: #5c6267; }
   @media (max-width: 820px) {
     .stage, .two, .safe, .srcs { grid-template-columns: minmax(0, 1fr); }
-    .stage { padding: 8px 16px 28px; gap: 0; }
-    .stage:not(.sitting) .flower-box { width: min(400px, 88%); margin: 0 auto; }
+    .stage { padding: 8px 16px 28px; gap: 20px; }
+    .stage:not(.sitting) .flower-box { width: min(440px, 100%); margin: 0 auto; }
     .res { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
