@@ -20,6 +20,8 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
             {[['suong', 'A. Sen sương'], ['mandala', 'B. Mandala'], ['giay', 'C. Sen giấy']].map(([v, n], i) => (
               <label><input type="radio" name="look" id={`l-${v}`} value={v} checked={i === 0} /><span>{n}</span></label>
             ))}
+            <label class="few"><input type="radio" name="few" id="few-1" value="1" checked /><span>Ít cánh</span></label>
+            <label class="few"><input type="radio" name="few" id="few-0" value="0" /><span>Nhiều cánh</span></label>
           </fieldset>
         )}
       </div>
@@ -133,8 +135,8 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 
   // Chọn kiểu hoa (chỉ có ở bản xem thử): đổi kiểu rồi cho hoa nở lại một lượt
   let replay = 0;
-  document.querySelectorAll('input[name=look]').forEach((r) => r.addEventListener('change', () => {
-    flower.setStyle(r.value);
+  document.querySelectorAll('.looks input').forEach((r) => r.addEventListener('change', () => {
+    flower.setStyle(document.querySelector('input[name=look]:checked').value, $('few-1').checked);
     cancelAnimationFrame(replay);
     if (calm) return draw(1);
     const t0 = performance.now();
@@ -228,7 +230,9 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .demo-bar { margin: 0; padding: 8px 16px; text-align: center; background: var(--text); color: #fff; font-size: .88rem; }
   .stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 24px 48px; padding: clamp(20px, 4vw, 56px) max(24px, calc((100vw - 1160px) / 2)); background: #ecebe7; position: relative; isolation: isolate; overflow: clip; }
   .flower-box { position: relative; }
-  .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+  .looks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+  .looks label { grid-column: span 2; }
+  .looks .few { grid-column: span 3; }
   .looks legend { text-align: center; width: 100%; }
   .looks span { text-align: center; padding: 10px 4px; font-size: .94rem; font-weight: 400; background: var(--paper); }
   .sitting .looks { display: none; }
