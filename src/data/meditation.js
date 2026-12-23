@@ -10,9 +10,14 @@ export const SOURCES = [
 
 // Giọng dẫn: tạo bằng máy với VieNeu-TTS (Apache 2.0). Tệp ở public/am-thanh/thien/<giọng>/<mã câu>.mp3
 export const VOICES = [
-  { id: 'ngoc-linh', name: 'Nữ miền Bắc' },
-  { id: 'my-duyen', name: 'Nữ miền Nam' },
-  { id: 'tam-duc', name: 'Nam miền Bắc' },
+  { id: 'ngoc-linh', name: 'Giọng 1' },
+  { id: 'quynh-anh', name: 'Giọng 2' },
+];
+
+// Nhạc nền: trang tự tổng hợp từ âm hình sin (scripts/nhac-nen.py), không dùng bản thu của ai.
+export const MUSIC = [
+  { id: 'nen-em', name: 'Nhạc êm' },
+  { id: 'nen-chuong', name: 'Nhạc êm có nốt ngân' },
 ];
 
 // cues: [thời điểm, mã câu, lời dẫn]. Thời điểm từ 0 đến 1 là phần của buổi ngồi; số âm là số giây trước khi hết giờ.
