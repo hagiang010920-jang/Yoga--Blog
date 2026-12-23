@@ -23,19 +23,22 @@ def tone(m,g,dur=9):
 def band(x,lo,hi):
     F=np.fft.rfft(x);f=np.fft.rfftfreq(N,1/SR);return np.fft.irfft(F/np.sqrt(1+(f/hi)**4)*f**2/(f**2+lo**2),N)
 def water():
-    # Suối nhỏ: hàng nghìn bọt nước (âm sin ngắn, cao độ nhích lên rồi tắt) trên nền rì rào rất nhẹ
+    # Nước róc rách: từng cụm bọt nhỏ (âm sin ngắn, cao độ nhích lên rồi tắt), gần như không có tiếng rì rào
     ch=[]
     move=1+.25*np.sin(2*np.pi*3*t/T+1)+.18*np.sin(2*np.pi*7*t/T)
-    count=34*T;start=rng.uniform(0,T,count);f0=np.exp(rng.normal(np.log(780),.42,count)).clip(320,2400)
-    amp=rng.lognormal(0,.7,count).clip(0,4)*(600/f0)**.5;pan=rng.uniform(.15,.85,count);B=[np.zeros(N),np.zeros(N)]
+    groups=int(1.7*T);size=rng.integers(3,9,groups);count=size.sum()
+    start=np.repeat(rng.uniform(0,T,groups),size)+rng.exponential(.16,count)+np.concatenate([np.arange(k)*.07 for k in size])
+    f0=np.exp(np.repeat(rng.normal(np.log(900),.22,groups),size)+rng.normal(0,.2,count)).clip(450,1900)
+    amp=rng.lognormal(0,.4,count).clip(0,1.8)*(600/f0)**.5;pan=rng.uniform(.15,.85,count);B=[np.zeros(N),np.zeros(N)]
     for s,f,a,p in zip(start,f0,amp,pan):
         dec=rng.uniform(9,24)/f;n=int(6*dec*SR);x=np.arange(n)/SR
-        b=a*(1-np.exp(-x/.0025))*np.exp(-x/dec)*np.sin(2*np.pi*f*(x+rng.uniform(.4,1.6)*x*x))
+        b=a*(1-np.exp(-x/.006))*np.exp(-x/dec)*np.sin(2*np.pi*f*(x+rng.uniform(.4,1.6)*x*x))
         add(B[0],s,b*np.cos(p*np.pi/2));add(B[1],s,b*np.sin(p*np.pi/2))
     for b in B:
         hush=band(rng.normal(size=N),260,900)
-        ch.append((b/b.std()+.55*hush/hush.std())*move)
-    y=np.stack(ch,1);return y/np.sqrt((y**2).mean())
+        ch.append((b/b.std()+.12*hush/hush.std())*move)
+    y=np.tanh(np.stack(ch,1)/2)  # ghìm những cụm bọt trội lên
+    return y/np.sqrt((y**2).mean())
 def render(name,tones):
     L=np.zeros(N);R=np.zeros(N)
     # bốn hợp âm mở, mỗi hợp âm 24 giây, chồng nhau để chuyển rất chậm (thang ngũ cung Rê)
@@ -47,6 +50,6 @@ def render(name,tones):
             x=tone(m,.095);p=rng.uniform(.3,.7);add(L,s,x*np.cos(p*np.pi/2));add(R,s,x*np.sin(p*np.pi/2))
             for k,d in enumerate((.41,.83,1.29)): add(R if k%2 else L,s+d,x*(.22*.55**k))
     y=np.stack([L,R],1);F=np.fft.rfft(y,axis=0);f=np.fft.rfftfreq(N,1/SR);F*=(1/np.sqrt(1+(f/2800)**4)*(f/np.sqrt(f**2+45**2)))[:,None];y=np.fft.irfft(F,N,axis=0)
-    y*=10**(-19/20)/np.sqrt((y**2).mean());y+=water()*10**(-28/20);y=np.concatenate([y,y[:4*SR]]);print('đỉnh',np.abs(y).max());sf.write(f'{out}/{name}.wav',y,SR)
+    y*=10**(-19/20)/np.sqrt((y**2).mean());y+=water()*10**(-42/20);y=np.concatenate([y,y[:4*SR]]);print('đỉnh',np.abs(y).max());sf.write(f'{out}/{name}.wav',y,SR)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{out}/{name}.wav','-b:a','96k',f'{out}/{name}.mp3'],check=True)
 render('nen-chuong-nuoc',True)
