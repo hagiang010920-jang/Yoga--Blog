@@ -8,17 +8,10 @@ export const SOURCES = [
   { id: 'who', short: 'WHO', name: 'Doing What Matters in Times of Stress', org: 'Tổ chức Y tế Thế giới (WHO), có bản tiếng Việt', url: 'https://www.who.int/publications/i/item/9789240003927' },
 ];
 
-// Giọng dẫn: tạo bằng máy với VieNeu-TTS (Apache 2.0). Tệp ở public/am-thanh/thien/<giọng>/<mã câu>.mp3
-export const VOICES = [
-  { id: 'ngoc-linh', name: 'Giọng 1' },
-  { id: 'quynh-anh', name: 'Giọng 2' },
-];
-
-// Nhạc nền: trang tự tổng hợp từ âm hình sin (scripts/nhac-nen.py), không dùng bản thu của ai.
-export const MUSIC = [
-  { id: 'nen-em', name: 'Nhạc êm' },
-  { id: 'nen-chuong', name: 'Nhạc êm có nốt ngân' },
-];
+// Giọng dẫn: tạo bằng máy với VieNeu-TTS (Apache 2.0). Mỗi mã câu là một tệp trong thư mục này.
+export const VOICE = '/am-thanh/thien/ngoc-linh';
+// Nhạc nền và tiếng nước: trang tự tổng hợp (scripts/nhac-nen.py), không dùng bản thu của ai.
+export const MUSIC = '/am-thanh/thien/nhac/nen-chuong-nuoc.mp3';
 
 // cues: [thời điểm, mã câu, lời dẫn]. Thời điểm từ 0 đến 1 là phần của buổi ngồi; số âm là số giây trước khi hết giờ.
 // more: câu nhắc thêm, chỉ dùng cho buổi từ 10 phút để khoảng lặng không quá dài.

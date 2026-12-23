@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import BloomLotus from '../components/BloomLotus.astro';
 import PostList from '../components/PostList.astro';
-import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH, VOICES, MUSIC } from '../data/meditation.js';
+import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH } from '../data/meditation.js';
 import { getPosts } from '../data/posts.js';
 const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes('thien'));
 const preview = import.meta.env.PUBLIC_PREVIEW === '1';
@@ -25,18 +25,6 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
             <label><input type="radio" name="kind" id={`k-${p.id}`} value={p.id} checked={i === 0} /><span><b>{p.name}</b><small>{p.how}</small></span></label>
           ))}
         </fieldset>
-        {preview && (
-          <fieldset class="mins voices">
-            <legend>Giọng dẫn (bấm để nghe thử)</legend>
-            {VOICES.map((v, i) => <label><input type="radio" name="voice" id={`v-${v.id}`} value={v.id} checked={i === 0} /><span>{v.name}</span></label>)}
-          </fieldset>
-        )}
-        {preview && (
-          <fieldset class="mins voices">
-            <legend>Nhạc nền (bấm để nghe thử)</legend>
-            {MUSIC.map((m, i) => <label><input type="radio" name="tune" id={`t-${m.id}`} value={m.id} checked={i === 0} /><span>{m.name}</span></label>)}
-          </fieldset>
-        )}
         <fieldset class="mins">
           <legend>Trong</legend>
           {MINUTES.map((m) => <label><input type="radio" name="min" id={`m-${m}`} value={m} checked={m === 5} /><span>{m} phút</span></label>)}
@@ -127,7 +115,7 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 </Base>
 
 <script>
-  import { PRACTICES, VOICES, MUSIC } from '../data/meditation.js';
+  import { PRACTICES, VOICE, MUSIC } from '../data/meditation.js';
   import { createLotus } from '../lib/lotus.js';
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
@@ -157,9 +145,8 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   // Giọng dẫn: tải trước các câu của buổi thiền, phát lần lượt, không bao giờ chồng lên nhau
   const clips = new Map();
   let speaking = null, freeAt = 0;
-  const voiceId = () => document.querySelector('input[name=voice]:checked')?.value ?? VOICES[0].id;
   function load(id) {
-    const url = `/am-thanh/thien/${voiceId()}/${id}.mp3`;
+    const url = `${VOICE}/${id}.mp3`;
     if (!clips.has(url)) {
       const clip = { buffer: null };
       clip.ready = fetch(url)
@@ -185,21 +172,18 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   // Nhạc nền: nối vòng bằng cách cho lượt sau vào êm trong lúc lượt trước ra êm; nhỏ bớt khi có giọng dẫn
   const LOOP = 96, JOIN = 4;
   let tune = null;
-  const tunes = new Map();
-  const tuneId = () => document.querySelector('input[name=tune]:checked')?.value ?? MUSIC[0].id;
+  let song = null;
   async function play() {
     quiet(0.5);
-    const id = tuneId(), mine = { out: ac.createGain(), parts: [], timer: 0 };
+    const mine = { out: ac.createGain(), parts: [], timer: 0 };
     tune = mine;
     mine.out.gain.value = 0;
     mine.out.connect(ac.destination);
-    if (!tunes.has(id)) {
-      tunes.set(id, fetch(`/am-thanh/thien/nhac/${id}.mp3`)
-        .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then((data) => ac.decodeAudioData(data)));
-    }
+    song ??= fetch(MUSIC)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((data) => ac.decodeAudioData(data));
     let buffer;
-    try { buffer = await tunes.get(id); } catch { tunes.delete(id); return; } // không tải được nhạc thì buổi thiền vẫn chạy
+    try { buffer = await song; } catch { song = null; return; } // không tải được nhạc thì buổi thiền vẫn chạy
     if (tune !== mine) return;
     const start = ac.currentTime + 0.1;
     mine.out.gain.setTargetAtTime(1, start, 2);
@@ -222,7 +206,7 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
     if (!tune) return;
     const g = tune.out.gain, now = ac.currentTime;
     g.cancelScheduledValues(now);
-    g.setTargetAtTime(0.55, now, 0.4);
+    g.setTargetAtTime(0.45, now, 0.4);
     g.setTargetAtTime(1, now + seconds, 1.5);
   }
   function quiet(seconds) {
@@ -243,24 +227,6 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
     } catch { ac = null; }
   }
-  // Bấm chọn giọng thì nghe thử một câu (chỉ có ở bản xem thử)
-  document.querySelectorAll('input[name=voice]').forEach((r) => r.addEventListener('click', async () => {
-    openAudio();
-    if (!ac) return;
-    const id = voiceId(), clip = load('b1');
-    await clip.ready;
-    if (clip.buffer && id === voiceId() && !s) speak(clip);
-  }));
-
-  let trying = 0;
-  document.querySelectorAll('input[name=tune]').forEach((r) => r.addEventListener('click', () => {
-    openAudio();
-    if (!ac) return;
-    play();
-    clearTimeout(trying);
-    trying = setTimeout(() => { if (!s) quiet(3); }, 15000);
-  }));
-
   let s = null, timer = 0, lock = null;
   const elapsed = () => s.before + (s.since ? Date.now() - s.since : 0);
   const show = (id) => ['setup', 'sit', 'done'].forEach((x) => ($(x).hidden = x !== id));
@@ -383,9 +349,6 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .cue { font-family: var(--serif); font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.3; min-height: 2.6em; margin: 0; display: grid; place-items: center; text-wrap: balance; color: #24282b; }
   .cue.in { animation: cue 1.4s ease-out; }
   @keyframes cue { from { opacity: 0; } }
-  .voices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .voices span { white-space: normal; text-wrap: balance; }
-  .voices legend { grid-column: 1 / -1; }
   .note { margin: 0 0 12px; font-size: .92rem; color: #43484c; }
   .note:empty { display: none; }
   .left { margin: 4px 0 14px; color: #4a4f53; font-variant-numeric: tabular-nums; }
