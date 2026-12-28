@@ -1,0 +1,187 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import JourneyLotus from '../../components/JourneyLotus.astro';
+import { DAYS, JOURNEY_SOURCES as S } from '../../data/journey.js';
+import { PRACTICES } from '../../data/meditation.js';
+import { poseBySlug } from '../../data/poses.js';
+const mins = DAYS.map((d) => d.minutes);
+const quietName = (q) => (q.kind === 'tho' ? 'Bài thở' : `Thiền: ${PRACTICES.find((p) => p.id === q.kind).name.toLowerCase()}`);
+const next = [['nguoi-moi', 'Buổi tập đầu tiên'], ['co-vai-gay', 'Cổ vai gáy'], ['ngu-ngon', 'Thư giãn trước khi ngủ']];
+---
+<Base title="Hành trình 7 ngày cho người mới" description="Bảy buổi tập Yoga ngắn cho người mới bắt đầu. Mỗi ngày tập xong, một cánh sen nở. Miễn phí, không cần tài khoản.">
+  <div class="ht">
+    <div class="top">
+      <div class="flower"><JourneyLotus links /></div>
+      <div class="say">
+        <h1>Bảy ngày, bảy cánh sen</h1>
+        <p class="lead">Mỗi ngày một buổi tập ngắn, từ {Math.min(...mins)} đến {Math.max(...mins)} phút. Tập xong, một cánh sen nở.</p>
+        <p class="state" id="state" role="status">Hoa đang chờ bạn mở cánh đầu tiên.</p>
+        <div class="acts">
+          <a class="btn" id="go" href={DAYS[0].url}>Bắt đầu ngày 1</a>
+          <button class="btn ghost" id="save" type="button" hidden>Lưu ảnh hoa sen</button>
+          <button class="link" id="again" type="button" hidden>Đi lại từ đầu</button>
+        </div>
+        <p class="sure" id="ask" hidden>Hoa sẽ khép lại từ đầu. Bạn chắc chứ?
+          <button class="link" id="yes" type="button">Đi lại từ đầu</button> <button class="link" id="no" type="button">Giữ nguyên</button>
+        </p>
+        <p class="small">Không cần tài khoản. Tiến độ chỉ lưu trên thiết bị này.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section id="tiep" hidden>
+        <h2>Bảy ngày đã trọn. Đi tiếp nhé?</h2>
+        <p>Chọn một giáo án hợp với cơ thể bạn hôm nay.</p>
+        <p class="nexts">{next.map(([id, n]) => <a class="btn ghost" href={`/giao-an/${id}`}>{n}</a>)}<a class="btn ghost" href="/giao-an">Tất cả giáo án</a></p>
+      </section>
+
+      <section>
+        <h2>Mỗi ngày tập gì?</h2>
+        <ol class="days">
+          {DAYS.map((d) => (
+            <li data-day={d.n}>
+              <a href={d.url}>
+                <span class="num">{d.n}</span>
+                <span class="txt">
+                  <b>{d.name}</b>
+                  <span>{d.lead}</span>
+                  <small>Khoảng {d.minutes} phút · {d.items.length} tư thế{d.quiet && ` · ${quietName(d.quiet)}`}</small>
+                </span>
+                <span class="figs" aria-hidden="true">{d.items.filter((it) => it.p !== 'xac-chet').slice(0, 3).map((it) => <span><Stick def={poseBySlug[it.p].figure} /></span>)}</span>
+                <span class="ok">Đã nở</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="two">
+        <div>
+          <h2>Lỡ một ngày thì sao?</h2>
+          <p>Không sao cả. Hoa giữ nguyên số cánh đã nở và chờ bạn quay lại.</p>
+          <p>Trong nghiên cứu của UCL, bỏ lỡ một lần không ảnh hưởng đáng kể đến việc hình thành thói quen, nhưng người tập quá thất thường thì không tạo được thói quen. Trung bình cần 66 ngày, nên bảy ngày này là bước khởi đầu. <a class="ref" href={S.ucl.url} target="_blank" rel="noopener">{S.ucl.short}</a></p>
+        </div>
+        <div class="safe">
+          <h2>Trước khi bắt đầu</h2>
+          <ul>
+            <li>Thấy đau hoặc mệt thì dừng lại nghỉ. <a class="ref" href={S.medline.url} target="_blank" rel="noopener">{S.medline.short}</a></li>
+            <li>Tự học một mình có nhiều rủi ro hơn học với giáo viên có chuyên môn. Nếu có điều kiện, hãy tập cùng giáo viên. <a class="ref" href={S.nccih.url} target="_blank" rel="noopener">{S.nccih.short}</a></li>
+            <li>Nếu bạn từng chấn thương gối hoặc hông, có bệnh cột sống thắt lưng, huyết áp cao nặng, tăng nhãn áp, khó giữ thăng bằng, hoặc đã lớn tuổi, hãy hỏi bác sĩ trước. <a class="ref" href={S.nccih.url} target="_blank" rel="noopener">{S.nccih.short}</a></li>
+            <li>Hành trình có nhiều tư thế nằm ngửa nên không soạn cho mẹ bầu. Mẹ bầu xem <a href="/giao-an/yoga-bau">giáo án Yoga bầu</a> và hỏi bác sĩ sản khoa.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="srcs">
+        <h2>Nguồn tham khảo</h2>
+        <ul>{Object.values(S).map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.name}</a><span>{s.org}</span></li>)}</ul>
+        <p class="small">Hướng dẫn tư thế lấy từ Yoga Journal, nguồn ghi ở từng tư thế. Bài thiền theo nguồn ở <a href="/thien">Góc thiền</a>. Thứ tự bảy ngày và số nhịp thở do trang tự sắp xếp cho người mới.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { status, reset, TOTAL } from '../../lib/journey.js';
+  import { createJourneyLotus } from '../../lib/journey-lotus.js';
+  const $ = (id) => document.getElementById(id);
+  const flower = createJourneyLotus($('sen'));
+
+  function render(ms) {
+    const s = status(), full = s.count === TOTAL;
+    flower.show(Object.keys(s.done).map(Number), ms);
+    document.querySelectorAll('[data-day]').forEach((el) => {
+      el.classList.toggle('done', !!s.done[el.dataset.day]);
+      el.classList.toggle('next', Number(el.dataset.day) === s.next);
+    });
+    $('state').textContent = full ? 'Hoa đã nở trọn. Cảm ơn bạn đã dành bảy buổi cho chính mình.'
+      : !s.count ? 'Hoa đang chờ bạn mở cánh đầu tiên.'
+      : s.today ? `Đã nở ${s.count} trên ${TOTAL} cánh. Hôm nay vậy là đủ, hẹn bạn ngày mai.`
+      : s.gap > 1 ? `Chào bạn trở lại. Hoa vẫn giữ ${s.count} cánh đã nở.`
+      : `Đã nở ${s.count} trên ${TOTAL} cánh.`;
+    $('go').hidden = full;
+    if (!full) {
+      $('go').href = `/hanh-trinh/ngay-${s.next}`;
+      $('go').textContent = !s.count ? 'Bắt đầu ngày 1' : s.today ? `Tập luôn ngày ${s.next}` : `Tiếp tục ngày ${s.next}`;
+      $('go').classList.toggle('ghost', s.today);
+    }
+    $('save').hidden = $('tiep').hidden = !full;
+    $('again').hidden = !s.count;
+    $('ask').hidden = true;
+  }
+  $('again').onclick = () => { $('ask').hidden = false; $('no').focus(); };
+  $('no').onclick = () => { $('ask').hidden = true; $('again').focus(); };
+  $('yes').onclick = () => { reset(); render(1800); $('go').focus(); };
+
+  $('save').onclick = async () => {
+    await document.fonts.ready;
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+    const g = c.getContext('2d'), css = getComputedStyle(document.documentElement);
+    const serif = css.getPropertyValue('--serif'), sans = css.getPropertyValue('--sans');
+    g.fillStyle = '#ecebe7'; g.fillRect(0, 0, 1080, 1350);
+    g.drawImage($('sen'), 90, 70, 900, 900);
+    g.textAlign = 'center'; g.fillStyle = '#24282b';
+    g.font = `500 84px ${serif}`; g.fillText('Bảy ngày, bảy cánh sen', 540, 1105);
+    g.font = `400 34px ${sans}`; g.fillStyle = '#5c6267'; g.fillText('Mình đã đi trọn Hành trình 7 ngày', 540, 1175);
+    g.fillStyle = '#8c6c48'; g.fillText('Jang ơi, Yoga gì chưa', 540, 1265);
+    c.toBlob((b) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'bay-canh-sen.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    });
+  };
+  // Quay lại bằng nút Back của trình duyệt vẫn thấy cánh vừa nở
+  addEventListener('pageshow', (e) => { if (e.persisted) render(1600); });
+  render(1600);
+</script>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 24px 56px; padding: clamp(20px, 4vw, 52px) max(24px, calc((100vw - 1160px) / 2)); background: #ecebe7; }
+  .flower { max-width: 560px; width: 100%; justify-self: center; }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
+  .lead { margin: 0 0 18px; font-size: 1.08rem; color: #4a4f53; max-width: 46ch; }
+  .state { font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 1.5rem; line-height: 1.35; margin: 0 0 14px; color: #6d5232; text-wrap: balance; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .btn { margin: 0; min-height: 46px; font-family: inherit; font-size: .96rem; cursor: pointer; }
+  .btn[hidden], .link[hidden] { display: none; }
+  .btn.ghost { border-color: #a9a294; }
+  .link { border: 0; background: none; font: inherit; font-size: .92rem; min-height: 44px; padding: 0 4px; color: #6d5232; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .sure { margin: 8px 0 0; }
+  .small { font-size: .88rem; color: #5c6267; margin: 14px 0 0; }
+  section { margin: clamp(44px, 6vw, 76px) 0; }
+  section h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); margin: 0 0 14px; text-wrap: balance; }
+  .nexts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .days { list-style: none; margin: 0; padding: 0; }
+  .days li { border-top: 1px solid var(--line); }
+  .days li:last-child { border-bottom: 1px solid var(--line); }
+  .days a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 84px; align-items: center; gap: 0 20px; padding: 14px 8px; text-decoration: none; color: inherit; transition: background .3s; }
+  .days a:hover { background: var(--paper); }
+  .num { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed #b9a684; font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 1.5rem; font-weight: 600; line-height: 1; color: #6d5232; }
+  .done .num { border: 1px solid var(--wood); background: #f4e8d2; }
+  .txt b { display: block; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; line-height: 1.3; }
+  .txt span { display: block; line-height: 1.6; }
+  .txt small { color: #5c6267; font-size: .86rem; }
+  .figs { display: flex; }
+  .figs span { width: 92px; aspect-ratio: 1; }
+  .figs :global(svg) { width: 100%; height: 100%; display: block; }
+  .ok { visibility: hidden; font-size: .88rem; color: #6d5232; text-align: right; }
+  .done .ok { visibility: visible; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 56px; align-items: start; }
+  .two ul { margin: 0; padding-left: 20px; }
+  .two li { margin: 8px 0; line-height: 1.7; }
+  .safe { background: #e9dfcd; border-radius: 24px; padding: clamp(22px, 3.4vw, 36px); }
+  .safe a { color: #6d5232; text-decoration-color: #b8946a; }
+  .ref { font-size: .82rem; white-space: nowrap; }
+  .srcs ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 48px; }
+  .srcs li { line-height: 1.5; }
+  .srcs span { display: block; font-size: .88rem; color: #5c6267; }
+  @media (max-width: 820px) {
+    .top, .two, .srcs ul { grid-template-columns: minmax(0, 1fr); }
+    .top { padding: 16px 20px 32px; }
+    .flower { max-width: 400px; }
+    .days a { grid-template-columns: 48px minmax(0, 1fr); gap: 0 14px; padding: 14px 0; }
+    .figs { display: none; }
+    .ok { display: none; }
+    .done .ok { display: block; grid-column: 2; text-align: left; }
+  }
+</style>

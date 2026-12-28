@@ -142,6 +142,7 @@
     $('plNext2').textContent = '';
     $('plProg').style.width = '100%';
     $('plOrb').className = 'pl-orb'; figEl.classList.remove('inhale');
+    document.dispatchEvent(new Event('tap-xong')); // trang Hành trình 7 ngày nghe để đánh dấu đã tập
     ding(true); say('Hoàn thành. Cảm ơn bạn đã dành thời gian cho chính mình.');
   }
   function tick(fresh) {

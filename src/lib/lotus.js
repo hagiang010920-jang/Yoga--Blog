@@ -221,3 +221,5 @@ export function createLotus(canvas, style = 'suong', few = true) {
   new ResizeObserver(() => draw()).observe(canvas);
   return { draw, setStyle(n, f = few) { style = n; few = f; size = 0; draw(); } };
 }
+
+export { petal, veins, stamens, pod }; // dùng chung cho hoa của Hành trình 7 ngày

@@ -1,0 +1,268 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stick from '../../components/Stick.astro';
+import PoseDetail from '../../components/PoseDetail.astro';
+import Player from '../../components/Player.astro';
+import JourneyLotus from '../../components/JourneyLotus.astro';
+import { DAYS, JOURNEY_SOURCES } from '../../data/journey.js';
+import { BREATH_SEC } from '../../data/sequences.js';
+import { PRACTICES, SOURCES } from '../../data/meditation.js';
+import { poseBySlug } from '../../data/poses.js';
+
+export function getStaticPaths() {
+  return DAYS.map((day) => ({ params: { n: String(day.n) }, props: { day } }));
+}
+const { day } = Astro.props;
+const items = day.items.map((it, i) => {
+  const pose = poseBySlug[it.p];
+  return { ...it, pose, i, cue: it.note || pose.steps[pose.steps.length > 3 ? 2 : 0] };
+});
+const figs = Object.fromEntries(items.map((it) => [it.p, it.pose.figure]));
+const [tip, tipSrc] = day.tip;
+const q = day.quiet, practice = q && PRACTICES.find((p) => p.id === q.kind);
+const quiet = q && (practice
+  ? { name: practice.name, how: practice.how, src: practice.src.map((id) => SOURCES.find((s) => s.id === id)) }
+  : { name: 'Thở chậm, đếm 1 đến 5', how: 'Hít vào nhẹ nhàng qua mũi, thở ra qua miệng, để hơi thở xuống sâu trong bụng. Đếm từ 1 đến 5 mỗi lượt nếu thấy dễ hơn', src: [JOURNEY_SOURCES.nhs] });
+const next = DAYS[day.n];
+---
+<Base csp={"default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self'; form-action 'self'; base-uri 'self'"} title={`Ngày ${day.n}: ${day.name}`} description={`Hành trình 7 ngày cho người mới, ngày ${day.n}. ${day.lead} Khoảng ${day.minutes} phút.`}>
+  <div class="wrap ga" id="day" data-day={day.n} data-quiet={q ? q.kind : ''} data-min={q ? q.min : 0}>
+    <nav class="crumb"><a href="/hanh-trinh">Hành trình 7 ngày</a> <span>/</span> Ngày {day.n}</nav>
+    <header class="head">
+      <div>
+        <h1>Ngày {day.n}: {day.name}</h1>
+        <p class="lead">{day.lead} Cả buổi khoảng {day.minutes} phút.</p>
+        <p class="tip">{tip} <a href={tipSrc.url} target="_blank" rel="noopener">{tipSrc.short}</a></p>
+      </div>
+      <div class="flower"><JourneyLotus /></div>
+    </header>
+
+    <div class="parts">
+      {quiet && (
+        <section class="part" data-part="quiet">
+          <div>
+            <h2>{quiet.name}</h2>
+            <p>{quiet.how}. {quiet.src.map((s) => <Fragment><a class="ref" href={s.url} target="_blank" rel="noopener">{s.short}</a>{' '}</Fragment>)}</p>
+          </div>
+          <div class="act"><button class="btn" id="qStart" type="button">Bắt đầu · {q.min} phút</button><span class="tick">Đã xong</span></div>
+        </section>
+      )}
+      <section class="part" data-part="move">
+        <div>
+          <h2>Tập {items.length} tư thế</h2>
+          <p>Trang dẫn từng tư thế theo nhịp thở. Bạn cứ tạm dừng khi cần.</p>
+        </div>
+        <div class="act"><button class="btn" id="start" type="button">Bắt đầu · {day.move} phút</button><span class="tick">Đã xong</span></div>
+        <ol class="sheet-grid">
+          {items.map((it) => (
+            <li class="sheet-item" data-slug={it.p} data-b={it.b} data-sides={it.pose.sides ? '1' : '0'} data-name={it.pose.vi} data-cue={it.cue}>
+              <a href={`#${it.p}-${it.i}`}>
+                <span class="si-fig"><Stick def={it.pose.figure} title={it.pose.vi} /></span>
+                <span class="si-name">{it.pose.vi}</span>
+                <span class="si-b">{it.b} nhịp thở{it.pose.sides ? ' × 2 bên' : ''}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <div class="end" id="end">
+      <p id="endText" role="status">Tập xong rồi, bạn đánh dấu để cánh sen nở nhé.</p>
+      <button class="btn ghost" id="mark" type="button">Mình đã tập xong</button>
+      <a class="btn" id="home" href="/hanh-trinh" hidden>Xem bông sen của bạn</a>
+      {next && <a class="more" id="more" href={next.url} hidden>Ngày {next.n}: {next.name}</a>}
+    </div>
+
+    <section class="ga-details">
+      <h2 class="ga-h2">Xem kỹ từng tư thế</h2>
+      {items.map((it) => <PoseDetail pose={it.pose} num={it.i + 1} breaths={it.b} note={it.note} id={`${it.p}-${it.i}`} />)}
+      <p class="small">1 nhịp thở tính khoảng {BREATH_SEC} giây. Số nhịp thở do trang tự sắp xếp cho người mới; bạn cứ rút ngắn nếu mệt.</p>
+    </section>
+  </div>
+
+  {quiet && (
+    <div class="quiet" id="quiet" role="dialog" aria-modal="true" aria-label={quiet.name} hidden>
+      <div class="qflower" id="qFlower"><JourneyLotus id="qSen" /></div>
+      <p class="cue" id="qCue" aria-live="off"></p>
+      <p class="count" id="qCount" aria-hidden="true"></p>
+      <p class="left" id="qLeft"></p>
+      <div class="qacts">
+        <button class="btn ghost" id="qPause" type="button">Tạm dừng</button>
+        <button class="btn ghost" id="qStop" type="button">Kết thúc</button>
+      </div>
+    </div>
+  )}
+
+  <div class="bloom" id="bloom" role="dialog" aria-modal="true" aria-labelledby="bloomH" hidden>
+    <div class="qflower"><JourneyLotus id="bSen" /></div>
+    <h2 id="bloomH" tabindex="-1"></h2>
+    <p id="bloomP"></p>
+    <div class="qacts"><a class="btn" href="/hanh-trinh">Xem bông sen của bạn</a><button class="btn ghost" id="bClose" type="button">Đóng</button></div>
+  </div>
+
+  <script type="application/json" id="fig-data" set:html={JSON.stringify(figs)} />
+  <Player />
+</Base>
+
+<script>
+  import { PRACTICES, VOICE } from '../../data/meditation.js';
+  import { status, mark, TOTAL } from '../../lib/journey.js';
+  import { createJourneyLotus } from '../../lib/journey-lotus.js';
+  const $ = (id) => document.getElementById(id);
+  const day = Number($('day').dataset.day), kind = $('day').dataset.quiet, total = Number($('day').dataset.min) * 60000;
+  const opened = () => Object.keys(status().done).map(Number);
+  const small = createJourneyLotus($('sen')), big = createJourneyLotus($('bSen'));
+  const finished = new Set();
+  const scrollLock = (on) => (document.body.style.overflow = on ? 'hidden' : '');
+
+  function render() {
+    const s = status(), done = !!s.done[day];
+    small.show(opened());
+    $('mark').hidden = done; $('home').hidden = !done;
+    if ($('more')) $('more').hidden = !done;
+    if (done) $('endText').textContent = `Cánh sen ngày ${day} đã nở.`;
+  }
+  function complete() {
+    const before = opened();
+    if (before.includes(day)) return;
+    mark(day); render();
+    const n = status().count;
+    $('bloomH').textContent = n === TOTAL ? 'Hoa đã nở trọn' : `Cánh sen ngày ${day} đã nở`;
+    $('bloomP').textContent = n === TOTAL ? 'Cảm ơn bạn đã dành bảy buổi cho chính mình.' : `Đã nở ${n} trên ${TOTAL} cánh. Hẹn bạn ngày mai.`;
+    $('bloom').hidden = false; scrollLock(true);
+    big.show(before); $('bloomH').focus();
+    setTimeout(() => big.show([...before, day], 3200), 500);
+  }
+  function part(name) {
+    finished.add(name);
+    const el = document.querySelector(`[data-part="${name}"]`);
+    el.classList.add('done');
+    const all = [...document.querySelectorAll('[data-part]')];
+    if (all.every((p) => finished.has(p.dataset.part))) return complete();
+    all.find((p) => !finished.has(p.dataset.part)).scrollIntoView({ block: 'center' });
+  }
+  $('mark').onclick = complete;
+  $('bClose').onclick = () => { $('bloom').hidden = true; scrollLock(false); $('home').focus(); };
+
+  // Tập xong các tư thế: để người tập đọc lời kết vài giây rồi mới đóng chế độ tập
+  document.addEventListener('tap-xong', () => {
+    setTimeout(() => { if (!$('player').hidden) $('plClose').click(); part('move'); }, 5000);
+  });
+
+  // ---- Phần tĩnh: thở đếm 1 đến 5, hoặc thiền có giọng dẫn ----
+  if (kind) {
+    const sen = createJourneyLotus($('qSen'));
+    const voice = new Audio(), practice = PRACTICES.find((p) => p.id === kind);
+    let s = null, timer = 0, ac = null, lock = null;
+
+    function ring() {
+      try {
+        ac ??= new AudioContext(); ac.resume();
+        const now = ac.currentTime + 0.03;
+        for (const [f, g, len] of [[262, 0.2, 6], [525, 0.1, 4], [786, 0.05, 3]]) {
+          const o = ac.createOscillator(), v = ac.createGain();
+          o.frequency.value = f;
+          v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(g, now + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, now + len);
+          o.connect(v).connect(ac.destination); o.start(now); o.stop(now + len);
+        }
+      } catch {}
+    }
+    // Đợi câu trước nói xong; mạng nghẽn thì đợi thêm tối đa 12 giây rồi đi tiếp
+    const quietNow = () => voice.paused || voice.ended;
+    const elapsed = () => s.before + (s.since ? Date.now() - s.since : 0);
+    const awake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch { lock = null; } };
+    const sleepOk = () => { lock?.release?.().catch(() => {}); lock = null; };
+
+    function begin() {
+      const cues = practice ? practice.cues.map(([at, id, text]) => ({ at: at < 0 ? total + at * 1000 : at * total, id, text })) : [];
+      s = { before: 0, since: Date.now(), cues, next: 0, beat: -1 };
+      $('quiet').hidden = false; scrollLock(true);
+      $('qCue').textContent = $('qCount').textContent = ''; $('qPause').textContent = 'Tạm dừng';
+      sen.show(opened()); ring(); awake(); $('qPause').focus();
+      clearInterval(timer); timer = setInterval(tick, 100); tick();
+    }
+    function tick() {
+      if (!s?.since) return;
+      const ms = elapsed();
+      if (practice) {
+        const c = s.cues[s.next];
+        if (c && ms >= c.at && (quietNow() || ms > c.at + 12000)) {
+          s.next++; $('qCue').textContent = c.text;
+          voice.src = `${VOICE}/${c.id}.mp3`; voice.play().catch(() => {}); // không phát được thì vẫn còn chữ
+        }
+      } else {
+        const beat = Math.floor(ms / 1000), inhale = beat % 10 < 5;
+        if (beat !== s.beat) {
+          s.beat = beat;
+          $('qCue').textContent = inhale ? 'Hít vào' : 'Thở ra';
+          $('qCount').textContent = (beat % 5) + 1;
+          $('qFlower').classList.toggle('in', inhale);
+        }
+      }
+      const r = Math.max(0, Math.ceil((total - ms) / 1000));
+      $('qLeft').textContent = `Còn ${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
+      if (ms >= total && (quietNow() || ms > total + 12000)) end(true);
+    }
+    function end(full) {
+      s = null; clearInterval(timer); voice.pause(); sleepOk();
+      $('quiet').hidden = true; $('qFlower').classList.remove('in'); scrollLock(false);
+      if (full) { ring(); part('quiet'); } else $('qStart').focus();
+    }
+    function toggle() {
+      if (s.since) { s.before = elapsed(); s.since = 0; voice.pause(); sleepOk(); $('qPause').textContent = 'Tiếp tục'; }
+      else { s.since = Date.now(); if (voice.src && !voice.ended) voice.play().catch(() => {}); awake(); $('qPause').textContent = 'Tạm dừng'; }
+    }
+    $('qStart').onclick = begin;
+    $('qPause').onclick = toggle;
+    $('qStop').onclick = () => end(false);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && s) end(false); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && s?.since) awake(); });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('bloom').hidden) $('bClose').click(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) render(); });
+  render();
+</script>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px 48px; align-items: center; padding: 18px 0 26px; }
+  .head h1 { font-size: clamp(2.2rem, 4.8vw, 3.3rem); line-height: 1.12; margin: 0 0 10px; text-wrap: balance; }
+  .head .lead { color: #4a4f53; margin: 0 0 16px; }
+  .tip { background: #e9dfcd; border-radius: 16px; padding: 14px 20px; margin: 0; max-width: 62ch; line-height: 1.7; }
+  .tip a, .ref { font-size: .82rem; white-space: nowrap; }
+  .tip a { color: #6d5232; text-decoration-color: #b8946a; }
+  .parts { display: grid; gap: 16px; }
+  .part { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 32px; align-items: center; }
+  .part h2 { font-size: 1.8rem; margin: 0 0 4px; }
+  .part p { margin: 0; line-height: 1.7; }
+  .part .sheet-grid { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+  .part.done { border-color: var(--wood); }
+  .act { display: grid; justify-items: center; gap: 4px; }
+  .tick { display: none; font-size: .9rem; color: #6d5232; }
+  .done .tick { display: block; }
+  .btn { margin: 0; min-height: 46px; font-family: inherit; font-size: .96rem; cursor: pointer; white-space: nowrap; }
+  .btn.ghost { border-color: #a9a294; }
+  .btn[hidden], .more[hidden] { display: none; }
+  .end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 20px; padding: 28px 0 0; }
+  .end p { margin: 0; }
+  .small { font-size: .88rem; color: #5c6267; }
+  .quiet, .bloom { position: fixed; inset: 0; z-index: 110; background: #dcd8d0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; overflow: auto; }
+  .quiet[hidden], .bloom[hidden] { display: none; }
+  .qflower { width: min(460px, 88vw, 50vh); flex: none; margin-bottom: 18px; }
+  .quiet .qflower { transform: scale(.8); transition: transform 5s ease-in-out; }
+  .quiet .qflower.in { transform: scale(1); }
+  .cue, .bloom h2 { font-family: var(--serif); font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.3; margin: 0; max-width: 24em; text-wrap: balance; color: #24282b; outline: 0; }
+  .count { font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 2.6rem; line-height: 1.2; margin: 0; color: #6d5232; }
+  .count:empty { display: none; }
+  .left { margin: 8px 0 14px; color: #4a4f53; font-variant-numeric: tabular-nums; }
+  .bloom p { margin: 8px 0 18px; color: #43484c; }
+  .qacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; }
+  .qacts .btn.ghost { border-color: #8d8678; }
+  @media (max-width: 820px) {
+    .head { grid-template-columns: minmax(0, 1fr); }
+    .flower { width: 190px; grid-row: 1; justify-self: center; }
+    .part { grid-template-columns: minmax(0, 1fr); }
+    .act { justify-items: start; }
+    .part .sheet-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+  }
+</style>

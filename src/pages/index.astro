@@ -16,7 +16,7 @@ const posts = getPosts().slice(0, 6);
         <div class="eyebrow">Yoga chữa lành · Thở · Thiền</div>
         <h1>Trở về với hơi thở, <em>chữa lành</em> từ bên trong</h1>
         <p class="lead">{site.tagline}. Mỗi ngày một chút, thở sâu, sống chậm, để cơ thể và tâm trí được nghỉ ngơi.</p>
-        <a class="btn" href="/bai-viet/yoga-cho-nguoi-moi-bat-dau">Bắt đầu hành trình</a>
+        <a class="btn" id="hanh-trinh" href="/hanh-trinh">Bắt đầu hành trình 7 ngày</a>
         <a class="btn ghost" href="/chu-de/thien">Thiền 5 phút</a>
       </div>
       <div class="hero-art"><Zen /></div>
@@ -67,3 +67,11 @@ const posts = getPosts().slice(0, 6);
     </section>
   </div>
 </Base>
+
+<script>
+  // Người đang đi dở hành trình thì mở thẳng ngày kế tiếp
+  import { status } from '../lib/journey.js';
+  const s = status(), a = document.getElementById('hanh-trinh') as HTMLAnchorElement;
+  if (s.count && s.next && !s.today) { a.href = `/hanh-trinh/ngay-${s.next}`; a.textContent = `Tiếp tục ngày ${s.next}`; }
+  else if (s.count) a.textContent = 'Xem bông sen của bạn';
+</script>
