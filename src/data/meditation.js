@@ -10,8 +10,21 @@ export const SOURCES = [
 
 // Giọng dẫn: tạo bằng máy với VieNeu-TTS (Apache 2.0). Mỗi mã câu là một tệp trong thư mục này.
 export const VOICE = '/am-thanh/thien/ngoc-linh';
-// Nhạc nền và tiếng nước: trang tự tổng hợp (scripts/nhac-nen.py), không dùng bản thu của ai.
-export const MUSIC = '/am-thanh/thien/nhac/nen-chuong-nuoc.mp3';
+// Nhạc nền: nhạc của Kevin MacLeod (CC BY 4.0, bắt buộc ghi tên), trích 8 phút, chỉnh âm lượng.
+// Mỗi bản chia thành PARTS đoạn 64 giây, đoạn sau gối lên đoạn trước 4 giây để điện thoại chỉ phải tải dần.
+// Tiếng suối: "Gentle Stream Natural Stream Sound" của BurghRecords, freesound.org/s/446019 (CC0), đã lọc bớt âm cao.
+export const MUSIC_DIR = '/am-thanh/thien/nhac';
+export const PARTS = 8;
+export const MUSIC = [
+  { id: 'piano', name: 'Piano êm', dir: 'piano', water: false },
+  { id: 'piano-suoi', name: 'Piano và suối', dir: 'piano', water: true },
+  { id: 'sao', name: 'Sáo và ghi-ta', dir: 'sao', water: false },
+  { id: 'dan-hac-suoi', name: 'Đàn hạc và suối', dir: 'dan-hac', water: true },
+];
+export const MUSIC_CREDIT = {
+  tracks: ['Peace of Mind', 'Healing', 'Ancient Winds'],
+  author: 'Kevin MacLeod', site: 'https://incompetech.com', license: 'https://creativecommons.org/licenses/by/4.0/',
+};
 
 // cues: [thời điểm, mã câu, lời dẫn]. Thời điểm từ 0 đến 1 là phần của buổi ngồi; số âm là số giây trước khi hết giờ.
 // more: câu nhắc thêm, chỉ dùng cho buổi từ 10 phút để khoảng lặng không quá dài.

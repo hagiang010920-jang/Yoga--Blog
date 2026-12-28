@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import BloomLotus from '../components/BloomLotus.astro';
 import PostList from '../components/PostList.astro';
-import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH } from '../data/meditation.js';
+import { SOURCES, PRACTICES, MINUTES, PREPARE, RESEARCH, MUSIC, MUSIC_CREDIT } from '../data/meditation.js';
 import { getPosts } from '../data/posts.js';
 const posts = getPosts().filter((p) => (p.frontmatter.topics || []).includes('thien'));
 const preview = import.meta.env.PUBLIC_PREVIEW === '1';
@@ -29,10 +29,14 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
           <legend>Trong</legend>
           {MINUTES.map((m) => <label><input type="radio" name="min" id={`m-${m}`} value={m} checked={m === 5} /><span>{m} phút</span></label>)}
         </fieldset>
+        <fieldset class="tunes">
+          <legend>Nhạc nền <small>(bấm để nghe thử)</small></legend>
+          {MUSIC.map((m, i) => <label><input type="radio" name="tune" id={`t-${m.id}`} value={m.id} checked={i === 0} /><span>{m.name}</span></label>)}
+          <label><input type="radio" name="tune" id="t-khong" value="" /><span>Không nhạc</span></label>
+        </fieldset>
         <div class="go">
           <button class="btn" id="start" type="button">Bắt đầu</button>
           <label class="sw"><input type="checkbox" id="voice" checked /> Giọng dẫn</label>
-          <label class="sw"><input type="checkbox" id="music" checked /> Nhạc nền</label>
           <label class="sw"><input type="checkbox" id="bell" checked /> Tiếng chuông</label>
           <label class="sw"><input type="checkbox" id="words" checked /> Hiện chữ</label>
         </div>
@@ -108,14 +112,15 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
         <ul class="srcs">
           {SOURCES.map((s) => <li id={`nguon-${s.id}`}><a href={s.url} target="_blank" rel="noopener">{s.name}</a><span>{s.org}</span></li>)}
         </ul>
-        <p class="credit">Lời dẫn: "Theo hơi thở" soạn theo {S.torbay.short} và {S.emm.short}. "Quét cơ thể" và "Đi bộ chậm" soạn theo {S.mayo.short}. Giọng dẫn, nhạc nền và tiếng chuông được tạo bằng máy; giọng đọc dùng <a href="https://github.com/pnnbao97/VieNeu-TTS" target="_blank" rel="noopener">VieNeu-TTS</a>.</p>
+        <p class="credit">Lời dẫn: "Theo hơi thở" soạn theo {S.torbay.short} và {S.emm.short}. "Quét cơ thể" và "Đi bộ chậm" soạn theo {S.mayo.short}. Giọng dẫn và tiếng chuông được tạo bằng máy; giọng đọc dùng <a href="https://github.com/pnnbao97/VieNeu-TTS" target="_blank" rel="noopener">VieNeu-TTS</a>.</p>
+        <p class="credit">Nhạc nền: {MUSIC_CREDIT.tracks.map((t) => `"${t}"`).join(', ')} của <a href={MUSIC_CREDIT.site} target="_blank" rel="noopener">{MUSIC_CREDIT.author} (incompetech.com)</a>, giấy phép <a href={MUSIC_CREDIT.license} target="_blank" rel="noopener">Creative Commons: By Attribution 4.0</a>, đã trích đoạn và chỉnh âm lượng. Tiếng suối: <a href="https://freesound.org/s/446019/" target="_blank" rel="noopener">BurghRecords, Freesound</a> (CC0).</p>
       </section>
     </div>
   </div>
 </Base>
 
 <script>
-  import { PRACTICES, VOICE, MUSIC } from '../data/meditation.js';
+  import { PRACTICES, VOICE, MUSIC, MUSIC_DIR, PARTS } from '../data/meditation.js';
   import { createLotus } from '../lib/lotus.js';
   const $ = (id) => document.getElementById(id);
   const stage = $('stage');
@@ -169,44 +174,67 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   }
   function hush() { try { speaking?.stop(); } catch {} speaking = null; freeAt = 0; }
 
-  // Nhạc nền: nối vòng bằng cách cho lượt sau vào êm trong lúc lượt trước ra êm; nhỏ bớt khi có giọng dẫn
-  const LOOP = 96, JOIN = 4;
-  let tune = null;
-  let song = null;
-  async function play() {
+  // Nhạc nền: tải và phát từng đoạn, đoạn sau vào êm trong lúc đoạn trước ra êm; nhỏ bớt khi có giọng dẫn
+  const PART = 60, JOIN = 4, AHEAD = 25;
+  let tune = null, trying = 0;
+  const grab = (file) => fetch(`${MUSIC_DIR}/${file}.mp3`)
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((data) => ac.decodeAudioData(data));
+  function play() {
     quiet(0.5);
+    const pick = MUSIC.find((m) => m.id === document.querySelector('input[name=tune]:checked').value);
+    if (!pick || !ac) return;
     const mine = { out: ac.createGain(), parts: [], timer: 0 };
     tune = mine;
     mine.out.gain.value = 0;
     mine.out.connect(ac.destination);
-    song ??= fetch(MUSIC)
-      .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-      .then((data) => ac.decodeAudioData(data));
-    let buffer;
-    try { buffer = await song; } catch { song = null; return; } // không tải được nhạc thì buổi thiền vẫn chạy
-    if (tune !== mine) return;
-    const start = ac.currentTime + 0.1;
-    mine.out.gain.setTargetAtTime(1, start, 2);
-    const add = (n) => {
-      const at = start + n * LOOP, src = ac.createBufferSource(), g = ac.createGain();
-      src.buffer = buffer;
-      g.gain.setValueAtTime(n ? 0 : 1, at);
-      if (n) g.gain.linearRampToValueAtTime(1, at + JOIN);
-      g.gain.setValueAtTime(1, at + LOOP);
-      g.gain.linearRampToValueAtTime(0, at + LOOP + JOIN);
-      src.connect(g).connect(mine.out);
-      src.start(at);
-      mine.parts = [...mine.parts.slice(-1), src];
+    let start = 0, n = 0, busy = false;
+    const add = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const buffer = await grab(`${pick.dir}/${(n % PARTS) + 1}`);
+        if (tune !== mine) return;
+        if (!start) {
+          start = ac.currentTime + 0.1;
+          mine.out.gain.setTargetAtTime(1, start, 1.5);
+        }
+        // Mạng chậm thì đoạn này vào trễ: bỏ phần đã qua, vẫn vào êm
+        const due = start + n * PART, at = Math.max(due, ac.currentTime + 0.05), end = due + PART;
+        n++;
+        if (at >= end) return;
+        const src = ac.createBufferSource(), g = ac.createGain();
+        src.buffer = buffer;
+        g.gain.setValueAtTime(n === 1 ? 1 : 0, at);
+        if (n > 1) g.gain.linearRampToValueAtTime(1, Math.min(at + JOIN, end));
+        g.gain.setValueAtTime(1, end);
+        g.gain.linearRampToValueAtTime(0, end + JOIN);
+        src.connect(g).connect(mine.out);
+        src.start(at, at - due);
+        mine.parts = [...mine.parts.slice(-2), src];
+      } catch { /* không tải được thì lát nữa thử lại; buổi thiền vẫn chạy */ } finally { busy = false; }
     };
-    let n = 0;
-    add(n++);
-    mine.timer = setInterval(() => { if (ac.currentTime > start + n * LOOP - 20) add(n++); }, 2000);
+    add();
+    mine.timer = setInterval(() => { if (!start || ac.currentTime > start + n * PART - AHEAD) add(); }, 3000);
+    if (pick.water) {
+      grab('suoi').then((buffer) => {
+        if (tune !== mine) return;
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        src.loopStart = 0.5; // tệp dài 59 giây, hai giây cuối lặp lại hai giây đầu
+        src.loopEnd = 57.5;
+        src.connect(mine.out);
+        src.start();
+        mine.water = src;
+      }).catch(() => {});
+    }
   }
   function duck(seconds) {
     if (!tune) return;
     const g = tune.out.gain, now = ac.currentTime;
     g.cancelScheduledValues(now);
-    g.setTargetAtTime(0.45, now, 0.4);
+    g.setTargetAtTime(0.55, now, 0.4);
     g.setTargetAtTime(1, now + seconds, 1.5);
   }
   function quiet(seconds) {
@@ -216,7 +244,7 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
     clearInterval(old.timer);
     old.out.gain.cancelScheduledValues(now);
     old.out.gain.setTargetAtTime(0, now, seconds / 4);
-    old.parts.forEach((x) => x.stop(now + seconds * 1.5));
+    [...old.parts, old.water].forEach((x) => x?.stop(now + seconds * 1.5));
   }
 
   function openAudio() {
@@ -227,6 +255,14 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
     } catch { ac = null; }
   }
+  // Bấm chọn nhạc thì nghe thử 15 giây
+  document.querySelectorAll('input[name=tune]').forEach((r) => r.addEventListener('click', () => {
+    openAudio();
+    play();
+    clearTimeout(trying);
+    trying = setTimeout(() => { if (!s) quiet(3); }, 15000);
+  }));
+
   let s = null, timer = 0, lock = null;
   const elapsed = () => s.before + (s.since ? Date.now() - s.since : 0);
   const show = (id) => ['setup', 'sit', 'done'].forEach((x) => ($(x).hidden = x !== id));
@@ -240,7 +276,8 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
     $('done-sub').hidden = kind === 'di-bo';
     const ms = seconds * 1000, p = PRACTICES.find((x) => x.id === kind);
     openAudio(); hush();
-    if (ac) { if ($('music').checked) play(); else quiet(1); }
+    clearTimeout(trying);
+    play();
     const voice = $('voice').checked && !!ac;
     // Câu đầu tiên đợi chuông ngân bớt rồi mới vào
     const cues = [...p.cues, ...(seconds >= 600 ? p.more : [])]
@@ -334,6 +371,11 @@ const S = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
   .kinds small { color: #5c6267; font-size: .86rem; }
   .mins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .mins span { text-align: center; padding: 9px 2px; font-size: .94rem; font-weight: 400; white-space: nowrap; }
+  .tunes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .tunes label { grid-column: span 2; }
+  .tunes label:nth-of-type(n + 4) { grid-column: span 3; }
+  .tunes small { font-weight: 400; color: #5c6267; }
+  .tunes span { display: grid; place-items: center; height: 100%; text-align: center; padding: 9px 4px; font-size: .94rem; font-weight: 400; text-wrap: balance; }
   .go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
   .go .btn { margin: 0; min-height: 46px; font-family: inherit; font-size: .96rem; cursor: pointer; }
   .sw { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .92rem; cursor: pointer; }
