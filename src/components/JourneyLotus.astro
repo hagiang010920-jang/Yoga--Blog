@@ -1,0 +1,19 @@
+---
+// Hoa sen 7 cánh. links: hiện số ngày trên từng cánh, bấm vào để mở ngày đó.
+import { DAYS } from '../data/journey.js';
+const { id = 'sen', links = false } = Astro.props;
+const at = (i, r) => { const a = (i / DAYS.length) * Math.PI * 2; return `left:${(50 + r * Math.sin(a)).toFixed(2)}%;top:${(50 - r * Math.cos(a)).toFixed(2)}%`; };
+---
+<div class="jl">
+  <canvas id={id} aria-hidden="true"></canvas>
+  {links && DAYS.map((d, i) => <a href={d.url} data-day={d.n} style={at(i, 34)} aria-label={`Ngày ${d.n}: ${d.name}`}>{d.n}</a>)}
+</div>
+
+<style>
+  .jl { position: relative; aspect-ratio: 1; width: 100%; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  a { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; border-radius: 50%; font-family: var(--serif); font-variant-numeric: lining-nums; font-size: 1.6rem; font-weight: 600; line-height: 1; text-decoration: none; color: #6d5232; transition: background .3s; }
+  a:hover, a:global(.next) { background: var(--paper); }
+  a:global(.next) { box-shadow: 0 0 0 1.5px var(--wood); }
+  a:focus-visible { outline: 2px solid var(--wood-dark); }
+</style>
